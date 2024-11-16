@@ -470,6 +470,7 @@ void write_laser(position_t* np, char* laser_origin_str, char* laser_str) {
   laser_str[length] = 0;
 }
 
+
 // -----------------------------------------------------------------------------
 // main - implements the UCI protocol. The command line interface is
 // described in doc/engine-interface.txt
@@ -480,6 +481,7 @@ void write_laser(position_t* np, char* laser_origin_str, char* laser_str) {
 // agent using UCI to communicate with this bot.
 
 int main(int argc, char* argv[]) {
+  // gme is an array of positions
   position_t* gme = (position_t*)malloc(sizeof(position_t) * MAX_PLY_IN_GAME);
 
   setbuf(stdout, NULL);
@@ -536,6 +538,23 @@ int main(int argc, char* argv[]) {
 
       if (strcmp(tok[0], "quit") == 0) {
         break;
+      }
+
+      if (strcmp(tok[0], "movehistory") == 0) {
+        // position_t *curr_position = gme;
+        move_t mv;
+        char buf[MAX_CHARS_IN_MOVE];
+
+        fprintf(OUT, "[");
+
+        // print move by move
+        for (int j = 1; j <= ix; j++) {
+          mv = gme[j].last_move;
+          move_to_str(mv, buf, sizeof(mv));
+          fprintf(OUT, "%s, ", buf);
+        }
+        fprintf(OUT, "]");
+        continue;
       }
 
       if (strcmp(tok[0], "printfen") == 0) {
