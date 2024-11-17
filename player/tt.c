@@ -1,6 +1,7 @@
 // Copyright (c) 2022 MIT License by 6.172 / 6.106 Staff
 
-// Transposition table
+// Transposition table: contains board positions that have been 
+// reached before to avoid redundant calculations
 //
 // https://www.chessprogramming.org/Transposition
 // https://www.chessprogramming.org/Transposition_Table

@@ -10,6 +10,7 @@
 static uint64_t zob[ARR_SIZE][1 << PIECE_INDEX_BITS];
 static uint64_t zob_color;
 uint64_t myrand();
+
 int piece_index(piece_t p) {
   int orientation = 0;
   if (p.typ == PAWN) {

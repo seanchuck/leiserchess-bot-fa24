@@ -121,10 +121,12 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
           continue;
         }
 
-        // directions
+        // directions -- > move diagonally
         ordinal_dir_t valid_moves[] = {
             make_ordinal(NORTH, WEST), make_ordinal(NORTH, EAST),
             make_ordinal(SOUTH, EAST), make_ordinal(SOUTH, WEST)};
+
+        // iterate over ordinal moves
         for (int d = 0; d < (int)(sizeof(valid_moves) / sizeof(*valid_moves));
              d++) {
           ordinal_dir_t dir = valid_moves[d];
@@ -143,20 +145,29 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
         cardinal_dir_t cardinals[] = {
             cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
             cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
+
+        // iterate over cardinal moves (jumps)
         for (int d = 0; d < (int)COUNT_OF(cardinals); d++) {
           cardinal_dir_t dir = cardinals[d];
-          square_t victim_sq = take_cardinal_step(sq, dir);
+          square_t victim_sq = take_cardinal_step(sq, dir); // square jumping over
+
           if (typ != PAWN)
             continue;  // only pawns can jump for these directions
+
           if (get_piece_at(&p->board, victim_sq).typ != PAWN ||
               get_piece_at(&p->board, victim_sq).color == color_to_move)
             continue;  // there must be a pawn in next square
+
           square_t dest =
               take_cardinal_step(victim_sq, dir);  // jump over next square
           bool blocked_jump = false;
+
           for (int next_dir = 0; next_dir < (int)COUNT_OF(cardinals);
                next_dir++) {
             square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
+            
+            // check if there are opponent pieces adjacent to landing square,
+            // meaning jump is not allowed
             if (!square_eq(adjacent, victim_sq) &&
                 get_piece_at(&p->board, adjacent).typ == PAWN &&
                 get_piece_at(&p->board, adjacent).color != color_to_move) {
@@ -167,12 +178,15 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
           if (blocked_jump) {
             continue;
           }
+
           if (get_piece_at(&p->board, dest).typ != EMPTY) continue;
+
+          // add move to possible move list
           move_t mv = move_of(NO_ROT, sq, dest);
           sortable_move_list[move_count++] = make_sortable(mv);
         }
 
-        // For all non-360-degree rotations (i.e., not rot==0, which is NONE)
+        // Rotations: For all non-360-degree rotations (i.e., not rot==0, which is NONE)
         for (int rot = 1; rot < NUM_ROT; ++rot) {
           tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
           move_t mv = move_of((rot_t)rot, sq, sq);
@@ -182,7 +196,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     }
   }
 
-  // null move
+  // null move --> only valid if we kill someone
   if (!square_eq(fire_laser(p, color_to_move), INVALID_SQUARE)) {
     square_t monarch = get_monarch(&p->board, color_to_move);
     tbassert(get_piece_at(&p->board, monarch).typ == MONARCH,
@@ -193,7 +207,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
                        move_count);
-  return move_count;
+  return move_count; // actually move list stored in sortable_move_list
 }
 
 int generate_all_with_color(position_t* p, sortable_move_t* sortable_move_list,
@@ -307,6 +321,7 @@ void execute_turn(position_t* old, position_t* out, move_t mv,
     out->nply_since_victim = 0;
   }
 
+  // maybe for simulations don't want to mark as played
   out->was_played = mark_as_played;
 }
 

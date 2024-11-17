@@ -32,11 +32,14 @@ typedef struct {
 #define NULL_MOVE ((move_t){0})
 
 typedef uint32_t sort_key_t;
+
 typedef struct {
   sort_key_t key;
   move_t mv;
 } sortable_move_t;
+
 #define MAX_ZAPPED MAX_PAWNS
+
 typedef struct victims_t {
   int count;
   piece_t removed[MAX_ZAPPED];

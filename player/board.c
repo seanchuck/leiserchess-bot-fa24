@@ -51,10 +51,15 @@ uint64_t recompute_zob(const board_t* board) {
   return recomputed_key;
 }
 
+
+// check zob key is valid and mark board as used
 void check_board_zob(const board_t* board) {
+  // checks that zob hash is correct
   tbassert(board->zob_key == recompute_zob(board),
            "board->zob_key: %" PRIu64 ", zob-key: %" PRIu64 "\n",
            board->zob_key, recompute_zob(board));
+
+  // marks this board state (as repr. by zob) as used
   MARK_USED(board);
 }
 
@@ -91,6 +96,7 @@ laser_t get_laser_origin(const board_t* board, color_t c) {
 
 void step_laser(const board_t* board, laser_t* laser) {
   if (laser->is_hit || square_eq(laser->sq, INVALID_SQUARE)) return;
+
   laser->sq = take_cardinal_step(laser->sq, laser->beam_dir);
   piece_t piece = get_piece_at(board, laser->sq);
   switch (piece.typ) {
@@ -102,17 +108,18 @@ void step_laser(const board_t* board, laser_t* laser) {
           cardinal_of_rank_dir(piece.pawn_ori.rank_component);
       cardinal_dir_t mirror_file_dir =
           cardinal_of_file_dir(piece.pawn_ori.file_component);
+
       if (cardinal_dir_eq(inverted_beam, mirror_rank_dir)) {
-        laser->beam_dir = mirror_file_dir;
+        laser->beam_dir = mirror_file_dir; // column bounce
       } else if (cardinal_dir_eq(inverted_beam, mirror_file_dir)) {
-        laser->beam_dir = mirror_rank_dir;
+        laser->beam_dir = mirror_rank_dir; // row bounce
       } else {
-        laser->is_hit = true;
+        laser->is_hit = true; // kills the pawn
       }
       break;
     }
     case MONARCH:
-      laser->is_hit = true;
+      laser->is_hit = true; // kills the monarch
       break;
     case INVALID:  // Ran off edge of board
       laser->sq = INVALID_SQUARE;

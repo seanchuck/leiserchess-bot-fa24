@@ -13,12 +13,14 @@ square_t square_of(coord_t fil, coord_t rnk) {
   return s;
 }
 
+// file = column
 coord_t fil_of(square_t sq) {
   coord_t fil = sq.val / ARR_WIDTH - FIL_ORIGIN;
   DEBUG_LOG(1, "File of square %d is %d\n", sq.val, fil);
   return fil;
 }
 
+// rank = row
 coord_t rnk_of(square_t sq) {
   coord_t rnk = sq.val % ARR_WIDTH - RNK_ORIGIN;
   DEBUG_LOG(1, "Rank of square %d is %d\n", sq.val, rnk);
@@ -139,13 +141,16 @@ char rank_dir_to_char(rank_dir_t dir, bool capitalize) {
 
 cardinal_dir_t reflect(cardinal_dir_t beam_dir, ordinal_dir_t pawn_ori) {
   if (beam_dir.is_file_dir) {
+    // beam reflects off pawn from NS to EW direction
     if (beam_dir.file_dir.is_north == !pawn_ori.file_component.is_north) {
       return cardinal_of_rank_dir(pawn_ori.rank_component);
     }
   } else {
+    // beam reflects off pawn from EW to NS direction
     if (beam_dir.rank_dir.is_east == !pawn_ori.rank_component.is_east) {
       return cardinal_of_file_dir(pawn_ori.file_component);
     }
   }
+  // beam hits side of pawn
   return beam_dir;
 }
