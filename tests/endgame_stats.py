@@ -58,7 +58,7 @@ with open(args.pgn) as f:
                 len(
                     re.findall(
                         "|".join(
-                            [f"\s{ori if color else ori.upper()}\s" for ori in pawn_ori]
+                            [rf"\s{ori if color else ori.upper()}\s" for ori in pawn_ori]
                         ),
                         board[prev_idx:idx],
                     )
