@@ -8,7 +8,7 @@ CC := clang-6106
 # - To use cilk constructs, download the OpenCilk Clang at opencilk.org
 # CC := clang
 
-TARGET := leiserchess
+TARGET := ../bin/leiserchess
 
 SRC := leiserchess.c util.c tt.c fen.c move_gen.c search.c eval.c end_game.c board.c coords.c zob.c
 OBJ := $(SRC:.c=.o)
