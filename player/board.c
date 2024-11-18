@@ -21,6 +21,21 @@ board_t init_board() {
   return result;
 }
 
+newboard_t init_newboard() {
+  newboard_t result = (newboard_t){
+    .tan_pawns = 0, // locations of tangerine pieces on the gameboard
+    .lav_pawns = 0, // locations of lavender pieces on the gameboard
+    .north = 0, // 1 for north
+    .east = 0, // 1 for east
+    .zob_key = 0,
+
+    // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
+    .tan_monarch = 0,
+    .lav_monarch = 0,
+    .tan_to_move = 1, // single bit
+    }
+}
+
 piece_t get_piece_at(const board_t* board, square_t sq) {
   return board->pieces[square_to_index(sq)];
 }

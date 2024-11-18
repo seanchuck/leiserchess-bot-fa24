@@ -48,6 +48,19 @@ typedef struct {
 } board_t;
 
 typedef struct {
+  uint64_t tan_pawns; // locations of tangerine pieces on the gameboard
+  uint64_t lav_pawns; // locations of lavender pieces on the gameboard
+  uint64_t north; // 1 for north
+  uint64_t east; // 1 for east
+  uint64_t zob_key;
+
+  // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
+  uint8_t tan_monarch;
+  uint8_t lav_monarch;
+  uint8_t tan_to_move; // single bit
+} newboard_t;
+
+typedef struct {
   square_t sq;
   cardinal_dir_t beam_dir;
   bool is_hit;
