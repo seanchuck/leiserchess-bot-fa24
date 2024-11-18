@@ -4,10 +4,10 @@ title = basic
 adjudicate = 400
 verbose = true
 
-player = player_1
+player = small_bot
 invoke = ../player/leiserchess
 fis = 10 1
 
-player = player_2
+player = big_bot
 invoke = ../player/leiserchess
 fis = 10 1
