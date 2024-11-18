@@ -41,11 +41,11 @@ typedef struct {
 // https://www.chessprogramming.org/Mailbox
 // https://www.chessprogramming.org/10x12_Board
 
-typedef struct {
-  piece_t pieces[ARR_SIZE];
-  color_t color_to_move;
-  uint64_t zob_key;
-} board_t;
+// typedef struct {
+//   piece_t pieces[ARR_SIZE];
+//   color_t color_to_move;
+//   uint64_t zob_key;
+// } board_t;
 
 typedef struct {
   uint64_t tan_pawns; // locations of tangerine pieces on the gameboard
@@ -58,7 +58,7 @@ typedef struct {
   uint8_t tan_monarch;
   uint8_t lav_monarch;
   uint8_t tan_to_move; // single bit
-} newboard_t;
+} board_t;
 
 typedef struct {
   square_t sq;

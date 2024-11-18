@@ -5,24 +5,22 @@
 #include "zob.h"
 
 board_t init_board() {
-  board_t result = (board_t){.color_to_move = WHITE, .zob_key = 0};
-  for (int i = 0; i < ARR_SIZE; i++) {
-    result.pieces[i] = NULL_PIECE;
-    result.pieces[i].typ = INVALID;
-  }
-  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      square_t sq = square_of(fil, rnk);
-      result.pieces[square_to_index(sq)].typ = EMPTY;
-      result.zob_key =
-          toggle_piece(result.zob_key, sq, get_piece_at(&result, sq));
-    }
-  }
-  return result;
-}
+  // board_t result = (board_t){.color_to_move = WHITE, .zob_key = 0};
+  // for (int i = 0; i < ARR_SIZE; i++) {
+  //   result.pieces[i] = NULL_PIECE;
+  //   result.pieces[i].typ = INVALID;
+  // }
+  // for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
+  //   for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+  //     square_t sq = square_of(fil, rnk);
+  //     result.pieces[square_to_index(sq)].typ = EMPTY;
+  //     result.zob_key =
+  //         toggle_piece(result.zob_key, sq, get_piece_at(&result, sq));
+  //   }
+  // }
+  // return result;
 
-newboard_t init_newboard() {
-  newboard_t result = (newboard_t){
+  board_t result = (board_t){
     .tan_pawns = 0, // locations of tangerine pieces on the gameboard
     .lav_pawns = 0, // locations of lavender pieces on the gameboard
     .north = 0, // 1 for north
@@ -33,11 +31,44 @@ newboard_t init_newboard() {
     .tan_monarch = 0,
     .lav_monarch = 0,
     .tan_to_move = 1, // single bit
-    }
+    };
+  return result;
+}
+
+int get_val_in_bitmap(uint64_t bitmap, int idx) {
+  int row = idx / 8;
+  int col = idx % 8;
+
+  uint8_t* array = (uint8_t*) &bitmap;
+  return (array[row] >> (8-col-1)) & 1U;
 }
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
-  return board->pieces[square_to_index(sq)];
+  // return board->pieces[square_to_index(sq)];
+
+  piece_t piece;
+
+  if (get_val_in_bitmap(board->tan_pawns, sq.val)) {
+    // ordinal_dir_eq
+    return (piece_t){.color = WHITE, .typ = PAWN, .pawn_ori = ??};
+  } 
+  else if (get_val_in_bitmap(board->lav_pawns, sq.val)) {
+    return (piece_t){.color = BLACK, .typ = PAWN, .pawn_ori = ??};
+  } 
+  else if (get_monarch(board, WHITE).val == sq.val) {
+    return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = ??};
+  }
+  else if (get_monarch(board, BLACK).val == sq.val) {
+    return (piece_t){.color = BLACK, .typ = MONARCH, .monarch_ori = ??};
+  }
+  else return (piece_t){.typ = EMPTY};
+
+  // square_t white_monarch = get_monarch(board, WHITE);
+  // square_t black_monarch = get_monarch(board, BLACK);
+
+  // if (white_monarch.val == sq.val) return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = }
+
+  // piece_t piece = (piece_t){.}
 }
 
 void set_piece_at(board_t* board, square_t sq, piece_t piece) {
@@ -79,16 +110,21 @@ void check_board_zob(const board_t* board) {
 }
 
 square_t get_monarch(const board_t* board, color_t c) {
-  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      square_t sq = square_of(fil, rnk);
-      piece_t piece = get_piece_at(board, sq);
-      if (piece.typ == MONARCH && piece.color == c) {
-        return sq;
-      }
-    }
-  }
-  return INVALID_SQUARE;
+  // for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
+  //   for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+  //     square_t sq = square_of(fil, rnk);
+  //     piece_t piece = get_piece_at(board, sq);
+  //     if (piece.typ == MONARCH && piece.color == c) {
+  //       return sq;
+  //     }
+  //   }
+  // }
+  // return INVALID_SQUARE;
+ 
+  int pos = c==WHITE ? (board->tan_monarch & 0x3f) : (board->lav_monarch & 0x3f);
+  square_t sq = (square_t){.val = pos};
+  return sq;
+  // TODO: INVALID_SQUARE? keep a bool flag telling if the monarchs are still up
 }
 
 void rotate_piece(piece_t* p, rot_t rot) {
