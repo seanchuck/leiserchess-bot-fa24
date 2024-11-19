@@ -324,6 +324,7 @@ static moveEvaluationResult evaluateMove(searchNode* node, move_t mv,
 }
 
 // Insertion sort of the move list.
+// TODO: replace this with qsort?
 static void sort_insertion(sortable_move_t* move_list, int num_of_moves) {
   for (int j = 0; j < num_of_moves; j++) {
     sortable_move_t insert = move_list[j];
