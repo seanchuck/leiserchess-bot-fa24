@@ -7,6 +7,7 @@ CC := clang-6106
 # - To run on Apple ARM CPUs, install Rosetta
 # - To use cilk constructs, download the OpenCilk Clang at opencilk.org
 # CC := clang
+NAME := $(if $(HASH),leiserchess_$(HASH),leiserchess)
 
 TARGET := ../bin/$(NAME)
 
@@ -14,7 +15,6 @@ SRC := leiserchess.c util.c tt.c fen.c move_gen.c search.c eval.c end_game.c boa
 OBJ := $(SRC:.c=.o)
 DEP := $(OBJ:%.o=%.d)
 HASH ?= 
-NAME := $(if $(HASH),leiserchess_$(HASH),leiserchess)
 
 UNAME := $(shell uname)
 LOCAL := 0
