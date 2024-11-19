@@ -1,0 +1,13 @@
+cpus = 1
+game_rounds = 100
+title = basic
+adjudicate = 200
+verbose = true
+
+player = player_1
+invoke = ../bin/leiserchess_4096
+depth = 2
+
+player = player_2
+invoke = ../bin/leiserchess_8192
+depth = 2
