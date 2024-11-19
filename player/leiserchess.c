@@ -184,10 +184,12 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
     const char* lookup_best_move = try_lookup_table(p);
 
     // A best move from the lookup table was found. Return immediately!
-    if (lookup_best_move) {
-      ret->lookup_best_move = lookup_best_move;
-      return;
-    }
+    #if !NOTABLE
+      if (lookup_best_move) {
+        ret->lookup_best_move = lookup_best_move;
+        return;
+      }
+    #endif
   }
 
   // Iterative deepening

@@ -276,9 +276,6 @@ int get_centrality(coord_t fil, coord_t rnk) {
 
 // Static evaluation.  Returns score
 score_t eval(position_t* p, bool verbose) {
-  // seed rand_r with a value of 1, as per
-  // https://linux.die.net/man/3/rand_r
-  static __thread unsigned int seed = 1;
   // verbose = true: print out components of score
   ev_score_t score[2][NUM_HEURISTICS] = {0};
   char sq_str[MAX_CHARS_IN_MOVE];
@@ -444,15 +441,20 @@ score_t eval(position_t* p, bool verbose) {
 
   int32_t tot = get(total_score[WHITE]) - get(total_score[BLACK]);
 
-  if (RANDOMIZE) {
-    int z = rand_r(&seed) % (RANDOMIZE * 2 + 1);
-    int randomness = z - RANDOMIZE;
-    tot = tot + randomness;
-    if (verbose) {
-      printf("Randomness of %d added\n",
-             randomness * (1 - 2 * color_to_move_of(p)));
+  #if !DET
+    if (RANDOMIZE) {
+      // seed rand_r with a value of 1, as per
+      // https://linux.die.net/man/3/rand_r
+      static __thread unsigned int seed = 1;
+      int z = rand_r(&seed) % (RANDOMIZE * 2 + 1);
+      int randomness = z - RANDOMIZE;
+      tot = tot + randomness;
+      if (verbose) {
+        printf("Randomness of %d added\n",
+              randomness * (1 - 2 * color_to_move_of(p)));
+      }
     }
-  }
+  #endif
 
   if (color_to_move_of(p) == BLACK) {
     tot = -tot;
