@@ -30,9 +30,20 @@ board_t init_board() {
     // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
     .tan_monarch = 0,
     .lav_monarch = 0,
-    .tan_to_move = 1, // single bit
+
+    .color_to_move = WHITE,
     };
-  return result;
+
+    for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
+      for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+        square_t sq = square_of(fil, rnk);
+        result.pieces[square_to_index(sq)].typ = EMPTY;
+        result.zob_key =
+            toggle_piece(result.zob_key, sq, get_piece_at(&result, sq));
+      }
+    }
+
+    return result;
 }
 
 /*
