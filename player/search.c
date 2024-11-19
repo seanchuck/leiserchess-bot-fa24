@@ -5,7 +5,8 @@ The search module contains the alpha-beta search utilities for Leiserchess,
 consisting of three main functions:
 
   1. searchRoot() is called from outside the module.
-  2. scout_search() performs a null-window search.
+  2. scout_search() performs a null-window search 
+    (determine if move better than some threshold without explicitly determining its value).
   3. searchPV() performs the normal alpha-beta search.
 
 searchRoot() calls scout_search() to order the moves.  searchRoot() then

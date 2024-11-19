@@ -1,6 +1,7 @@
 // Copyright (c) 2022 MIT License by 6.172 / 6.106 Staff
 
-// Transposition table
+// Transposition table: contains board positions that have been 
+// reached before to avoid redundant calculations
 //
 // https://www.chessprogramming.org/Transposition
 // https://www.chessprogramming.org/Transposition_Table
@@ -17,17 +18,18 @@ int USE_TT;  // Use the transposition table.
 
 // the actual record that holds the data for the transposition
 // typedef to be ttRec_t in tt.h
+// Type representing a TT entry
 struct ttRec {
-  uint64_t key;
-  move_t move;
-  score_t score;
-  int quality;
+  uint64_t key; // zobrist key (board position identifier): determines set
+  move_t move; // best move from this board position (?)
+  score_t score; // "value" of this best move
+  int quality; // ~reliability of this result (how deep we searched to get this result)
   ttBound_t bound;
-  unsigned int age;
+  unsigned int age; // we replace outdated / old entries
 };
 
 // each set is a RECORDE_PER_SET-way set-associative cache of records
-#define RECORDS_PER_SET 1
+#define RECORDS_PER_SET 16
 typedef struct {
   ttRec_t records[RECORDS_PER_SET];
 } ttSet_t;
@@ -153,16 +155,19 @@ ttRec_t* tt_hashtable_get(uint64_t key) {
     return NULL;  // done if we are not using the transposition table
   }
 
+  // find the set corresponding to the zobrist key
   uint64_t set_index = key & hashtable.mask;
   ttRec_t* rec = hashtable.tt_set[set_index].records;
 
   ttRec_t* found = NULL;
+
+  // search through the set
   for (int i = 0; i < RECORDS_PER_SET; i++, rec++) {
     if (rec->key == key) {  // found the record that we are looking for
       found = rec;
     }
   }
-  return found;
+  return found; // returns the record
 }
 
 score_t win_in(int ply) { return WIN - ply; }

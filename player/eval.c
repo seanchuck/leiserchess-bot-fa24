@@ -69,6 +69,7 @@ enum heuristics_t {
   PBOX,
   NUM_HEURISTICS
 };
+
 char* heuristic_strs[NUM_HEURISTICS] = {
     "PMAT", "PDOPP", "PDMON",  "MFACE", "MCEDE", "LCOVERAGE",
     "PMID", "MMID",  "PBLOCK", "PISO",  "PBOX",
