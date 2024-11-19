@@ -35,6 +35,9 @@ board_t init_board() {
   return result;
 }
 
+/*
+  Gets the value at bit <idx> in <bitmap>
+*/
 int get_val_in_bitmap(uint64_t bitmap, int idx) {
   int row = idx / 8;
   int col = idx % 8;
@@ -44,31 +47,7 @@ int get_val_in_bitmap(uint64_t bitmap, int idx) {
 }
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
-  // return board->pieces[square_to_index(sq)];
-
-  piece_t piece;
-
-  if (get_val_in_bitmap(board->tan_pawns, sq.val)) {
-    // ordinal_dir_eq
-    return (piece_t){.color = WHITE, .typ = PAWN, .pawn_ori = ??};
-  } 
-  else if (get_val_in_bitmap(board->lav_pawns, sq.val)) {
-    return (piece_t){.color = BLACK, .typ = PAWN, .pawn_ori = ??};
-  } 
-  else if (get_monarch(board, WHITE).val == sq.val) {
-    return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = ??};
-  }
-  else if (get_monarch(board, BLACK).val == sq.val) {
-    return (piece_t){.color = BLACK, .typ = MONARCH, .monarch_ori = ??};
-  }
-  else return (piece_t){.typ = EMPTY};
-
-  // square_t white_monarch = get_monarch(board, WHITE);
-  // square_t black_monarch = get_monarch(board, BLACK);
-
-  // if (white_monarch.val == sq.val) return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = }
-
-  // piece_t piece = (piece_t){.}
+  return board->pieces[square_to_index(sq)];
 }
 
 void set_piece_at(board_t* board, square_t sq, piece_t piece) {

@@ -47,7 +47,10 @@ typedef struct {
 //   uint64_t zob_key;
 // } board_t;
 
+// currently optimizing for function speed
 typedef struct {
+  piece_t pieces[ARR_SIZE]; // keep original board rep
+
   uint64_t tan_pawns; // locations of tangerine pieces on the gameboard
   uint64_t lav_pawns; // locations of lavender pieces on the gameboard
   uint64_t north; // 1 for north
@@ -57,7 +60,8 @@ typedef struct {
   // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
   uint8_t tan_monarch;
   uint8_t lav_monarch;
-  uint8_t tan_to_move; // single bit
+
+  color_t color_to_move;
 } board_t;
 
 typedef struct {
