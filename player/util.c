@@ -57,17 +57,19 @@ uint64_t myrand() {
                       c2 = 1732654;  // Seed variables
   static uint64_t t;
 
-  if (first_time) {
-    int i;
-    FILE* f = fopen("/dev/urandom", "r");
-    for (i = 0; i < 64; i += 8) {
-      x = x ^ ((uint64_t)getc(f)) << i;
-      y = y ^ ((uint64_t)getc(f)) << i;
+    if (first_time) {
+      #if !DET
+        int i;
+        FILE* f = fopen("/dev/urandom", "r");
+        for (i = 0; i < 64; i += 8) {
+          x = x ^ ((uint64_t)getc(f)) << i;
+          y = y ^ ((uint64_t)getc(f)) << i;
+        }
+        fclose(f);
+      #endif
+      first_time = 0;
     }
 
-    fclose(f);
-    first_time = 0;
-  }
 
   // This resets the RNG in response to a UCI command.
   //   useful for running deterministic tests.

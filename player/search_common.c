@@ -356,12 +356,12 @@ static bool search_process_score(searchNode* node, move_t mv, int mv_index,
 
     if (result->score >= node->beta) {
       ptype_t typ = get_piece_at(&node->position.board, mv.from_sq).typ;
-      killer_info_t killer_info = killer_info_of(mv, typ);
-      if (!killer_info_eq(killer_info, killer[KMT(node->ply, 0)]) &&
-          ENABLE_TABLES) {
-        killer[KMT(node->ply, 1)] = killer[KMT(node->ply, 0)];
-        killer[KMT(node->ply, 0)] = killer_info;
-      }
+      killer_info_t killer_info = killer_info_of(mv, typ);  
+        if (!killer_info_eq(killer_info, killer[KMT(node->ply, 0)]) &&
+            ENABLE_TABLES) {
+          killer[KMT(node->ply, 1)] = killer[KMT(node->ply, 0)];
+          killer[KMT(node->ply, 0)] = killer_info;
+        }
       return true;
     }
   }
@@ -411,6 +411,8 @@ static int get_sortable_move_list(searchNode* node, sortable_move_t* move_list,
       rotate_piece(&piece, ro);
       int ot = typ == PAWN ? ordinal_dir_to_index(piece.pawn_ori)
                            : cardinal_dir_to_index(piece.monarch_ori);
+
+      
       move_list[mv_index].key =
           best_move_history[BMH(fake_color_to_move, typ, ts, ot)];
     }

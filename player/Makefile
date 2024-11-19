@@ -29,6 +29,13 @@ ifeq ($(PARALLEL),1)
 	LDFLAGS += -fopencilk
 endif
 
+ifeq ($(DET),1)
+    CFLAGS += -DDET=1
+else
+    CFLAGS += -DDET=0
+endif
+
+
 # for Cilksan and Cilkscale
 ifeq ($(CILKSAN),1)
 	CFLAGS += -fsanitize=cilk
