@@ -194,3 +194,13 @@ color_t opp_color(color_t c) {
     return WHITE;
   }
 }
+
+void print_board(board_t* board_ptr) {
+  for(int i = 0; i < ARR_WIDTH; i++){
+    for(int j = 0; j < ARR_WIDTH; j++){
+      piece_t piece = get_piece_at(board_ptr, (square_t){.val = i*ARR_WIDTH+j});
+      printf("%d ", piece.typ);
+    }
+    printf("\n");
+  }
+}
