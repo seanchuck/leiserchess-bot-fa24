@@ -5,56 +5,59 @@
 #include "zob.h"
 
 board_t init_board() {
-  // board_t result = (board_t){.color_to_move = WHITE, .zob_key = 0};
-  // for (int i = 0; i < ARR_SIZE; i++) {
-  //   result.pieces[i] = NULL_PIECE;
-  //   result.pieces[i].typ = INVALID;
-  // }
-  // for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-  //   for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-  //     square_t sq = square_of(fil, rnk);
-  //     result.pieces[square_to_index(sq)].typ = EMPTY;
-  //     result.zob_key =
-  //         toggle_piece(result.zob_key, sq, get_piece_at(&result, sq));
-  //   }
-  // }
-  // return result;
-
   board_t result = (board_t){
-    .tan_pawns = 0, // locations of tangerine pieces on the gameboard
-    .lav_pawns = 0, // locations of lavender pieces on the gameboard
-    .north = 0, // 1 for north
-    .east = 0, // 1 for east
-    .zob_key = 0,
+      .color_to_move = WHITE,
+      .zob_key = 0,
+      .tan_pawns = 0,  // locations of tangerine pieces on the gameboard
+      .lav_pawns = 0,  // locations of lavender pieces on the gameboard
+      .north = 0,      // 1 for north
+      .east = 0,       // 1 for east
 
-    // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
-    .tan_monarch = 0,
-    .lav_monarch = 0,
+      // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for
+      // position
+      .tan_monarch = 0,
+      .lav_monarch = 0,
+  };
 
-    .color_to_move = WHITE,
-    };
-
-    for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-      for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-        square_t sq = square_of(fil, rnk);
-        result.pieces[square_to_index(sq)].typ = EMPTY;
-        result.zob_key =
-            toggle_piece(result.zob_key, sq, get_piece_at(&result, sq));
-      }
+  for (int i = 0; i < ARR_SIZE; i++) {
+    result.pieces[i] = NULL_PIECE;
+    result.pieces[i].typ = INVALID;
+  }
+  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
+    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+      square_t sq = square_of(fil, rnk);
+      result.pieces[square_to_index(sq)].typ = EMPTY;
+      result.zob_key =
+          toggle_piece(result.zob_key, sq, get_piece_at(&result, sq));
     }
-
-    return result;
+  }
+  return result;
 }
 
+// TODO: change square to not be padded
 /*
   Gets the value at bit <idx> in <bitmap>
 */
-int get_val_in_bitmap(uint64_t bitmap, int idx) {
-  int row = idx / 8;
-  int col = idx % 8;
+int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
+  int row = rnk_of(sq);
+  int col = fil_of(sq);
 
-  uint8_t* array = (uint8_t*) &bitmap;
-  return (array[row] >> (8-col-1)) & 1U;
+  uint8_t* array = (uint8_t*)&bitmap;
+  return (array[row] >> (8 - col - 1)) & 1U;
+}
+
+/*
+  Set the value at bit <idx> in <bitmap>
+*/
+int set_val_in_bitmap(uint64_t bitmap, square_t sq, char val) {
+  int row = rnk_of(sq);
+  int col = fil_of(sq);
+
+  uint8_t* array = (uint8_t*)&bitmap;
+  if (val == 0)
+    array[row] &= ~(1 << (7 - col));
+  else
+    array[row] |= (1 << (7 - col));
 }
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
@@ -62,9 +65,27 @@ piece_t get_piece_at(const board_t* board, square_t sq) {
 }
 
 void set_piece_at(board_t* board, square_t sq, piece_t piece) {
+  // old piece rep
   board->zob_key = toggle_piece(
       toggle_piece(board->zob_key, sq, get_piece_at(board, sq)), sq, piece);
   board->pieces[square_to_index(sq)] = piece;
+
+  // outside of center 8x8 has no effect on our rep
+  if (piece.typ == INVALID) return;
+
+  uint64_t* board_to_move =
+      (piece.color == BLACK) ? &board.black_pawns : &board.white_pawns;
+  monarch_t* monarch_to_move =
+      (piece.color == BLACK) ? &board.black_monarch : &board.white_monarch;
+
+  if (piece.typ == EMPTY) {
+    set_val_in_bitmap(*board_to_move, sq, 0);
+  } else if (piece.typ == PAWN) {
+    set_val_in_bitmap(*board_to_move, sq, 1);
+  } else if (piece.typ == MONARCH) {
+    (*monarch_to_move).sq = sq;
+    (*monarch_to_move).dir = piece.monarch_ori;
+  }
 }
 
 void toggle_color_to_move(board_t* board) {
@@ -86,7 +107,6 @@ uint64_t recompute_zob(const board_t* board) {
   }
   return recomputed_key;
 }
-
 
 // check zob key is valid and mark board as used
 void check_board_zob(const board_t* board) {
@@ -110,8 +130,9 @@ square_t get_monarch(const board_t* board, color_t c) {
   //   }
   // }
   // return INVALID_SQUARE;
- 
-  int pos = c==WHITE ? (board->tan_monarch & 0x3f) : (board->lav_monarch & 0x3f);
+
+  int pos =
+      c == WHITE ? (board->tan_monarch & 0x3f) : (board->lav_monarch & 0x3f);
   square_t sq = (square_t){.val = pos};
   return sq;
   // TODO: INVALID_SQUARE? keep a bool flag telling if the monarchs are still up
@@ -151,16 +172,16 @@ void step_laser(const board_t* board, laser_t* laser) {
           cardinal_of_file_dir(piece.pawn_ori.file_component);
 
       if (cardinal_dir_eq(inverted_beam, mirror_rank_dir)) {
-        laser->beam_dir = mirror_file_dir; // column bounce
+        laser->beam_dir = mirror_file_dir;  // column bounce
       } else if (cardinal_dir_eq(inverted_beam, mirror_file_dir)) {
-        laser->beam_dir = mirror_rank_dir; // row bounce
+        laser->beam_dir = mirror_rank_dir;  // row bounce
       } else {
-        laser->is_hit = true; // kills the pawn
+        laser->is_hit = true;  // kills the pawn
       }
       break;
     }
     case MONARCH:
-      laser->is_hit = true; // kills the monarch
+      laser->is_hit = true;  // kills the monarch
       break;
     case INVALID:  // Ran off edge of board
       laser->sq = INVALID_SQUARE;

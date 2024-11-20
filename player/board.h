@@ -41,6 +41,7 @@ typedef struct {
 // https://www.chessprogramming.org/Mailbox
 // https://www.chessprogramming.org/10x12_Board
 
+// // Original board rep
 // typedef struct {
 //   piece_t pieces[ARR_SIZE];
 //   color_t color_to_move;
@@ -49,20 +50,27 @@ typedef struct {
 
 // currently optimizing for function speed
 typedef struct {
-  piece_t pieces[ARR_SIZE]; // keep original board rep
-
-  uint64_t tan_pawns; // locations of tangerine pieces on the gameboard
-  uint64_t lav_pawns; // locations of lavender pieces on the gameboard
-  uint64_t north; // 1 for north
-  uint64_t east; // 1 for east
+  // Original board rep
+  piece_t pieces[ARR_SIZE]; // TODO: reduce to just 18 pieces, or get rid of altogether
+  color_t color_to_move;
   uint64_t zob_key;
 
-  // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
-  uint8_t tan_monarch;
-  uint8_t lav_monarch;
+  // Board rep augmentation
+  uint64_t white_pawns; // locations of white (tangerine) pieces on the gameboard
+  uint64_t black_pawns; // locations of black (lavender) pieces on the gameboard
+  uint64_t north; // 1 for north
+  uint64_t east; // 1 for east
 
-  color_t color_to_move;
+  // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
+  monarch_t white_monarch;
+  monarch_t black_monarch;
+
 } board_t;
+
+typedef struct {
+  square_t sq;
+  cardinal_dir_t dir;
+} monarch_t;
 
 typedef struct {
   square_t sq;

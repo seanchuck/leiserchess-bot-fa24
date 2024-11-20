@@ -9,6 +9,11 @@ typedef struct {
   int val;
 } square_t;
 
+typedef struct {
+  int row;
+  int col;
+} bit_t;
+
 typedef int coord_t;
 
 // square_t may represent an invalid board coordinate. For example, if a
