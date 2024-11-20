@@ -8,15 +8,15 @@ board_t init_board() {
   board_t result = (board_t){
       .color_to_move = WHITE,
       .zob_key = 0,
-      .tan_pawns = 0,  // locations of tangerine pieces on the gameboard
-      .lav_pawns = 0,  // locations of lavender pieces on the gameboard
-      .north = 0,      // 1 for north
-      .east = 0,       // 1 for east
+      .black_pawns = 0,  // locations of tangerine pieces on the gameboard
+      .white_pawns = 0,  // locations of lavender pieces on the gameboard
+      .north = 0,        // 1 for north
+      .east = 0,         // 1 for east
 
       // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for
       // position
-      .tan_monarch = 0,
-      .lav_monarch = 0,
+      .white_monarch = {.sq = {0}, .dir = {0}},
+      .black_monarch = {.sq = {0}, .dir = {0}}
   };
 
   for (int i = 0; i < ARR_SIZE; i++) {
@@ -49,7 +49,7 @@ int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
 /*
   Set the value at bit <idx> in <bitmap>
 */
-int set_val_in_bitmap(uint64_t bitmap, square_t sq, char val) {
+void set_val_in_bitmap(uint64_t bitmap, square_t sq, char val) {
   int row = rnk_of(sq);
   int col = fil_of(sq);
 
@@ -74,9 +74,9 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
   if (piece.typ == INVALID) return;
 
   uint64_t* board_to_move =
-      (piece.color == BLACK) ? &board.black_pawns : &board.white_pawns;
+      (piece.color == BLACK) ? &(board->black_pawns) : &(board->white_pawns);
   monarch_t* monarch_to_move =
-      (piece.color == BLACK) ? &board.black_monarch : &board.white_monarch;
+      (piece.color == BLACK) ? &(board->black_monarch) : &(board->white_monarch);
 
   if (piece.typ == EMPTY) {
     set_val_in_bitmap(*board_to_move, sq, 0);
@@ -120,29 +120,21 @@ void check_board_zob(const board_t* board) {
 }
 
 square_t get_monarch(const board_t* board, color_t c) {
-  // for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-  //   for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-  //     square_t sq = square_of(fil, rnk);
-  //     piece_t piece = get_piece_at(board, sq);
-  //     if (piece.typ == MONARCH && piece.color == c) {
-  //       return sq;
-  //     }
-  //   }
-  // }
-  // return INVALID_SQUARE;
-
-  int pos =
-      c == WHITE ? (board->tan_monarch & 0x3f) : (board->lav_monarch & 0x3f);
-  square_t sq = (square_t){.val = pos};
-  return sq;
-  // TODO: INVALID_SQUARE? keep a bool flag telling if the monarchs are still up
+  return (c == WHITE) ? board->white_monarch.sq : board->black_monarch.sq;
 }
 
-void rotate_piece(piece_t* p, rot_t rot) {
+void rotate_piece(board_t board, piece_t* p, square_t sq, rot_t rot) {
   if (p->typ == PAWN) {
     p->pawn_ori = rotate_ordinal(p->pawn_ori, rot);
+    set_val_in_bitmap(board.north, sq, p->pawn_ori.file_component.is_north);
+    set_val_in_bitmap(board.north, sq, p->pawn_ori.rank_component.is_east);
   } else {
     p->monarch_ori = rotate_cardinal(p->monarch_ori, rot);
+    if (p->color == WHITE) {
+      board.white_monarch.dir = p->monarch_ori;
+    } else {
+      board.black_monarch.dir = p->monarch_ori;
+    }
   }
 }
 

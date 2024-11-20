@@ -48,29 +48,33 @@ typedef struct {
 //   uint64_t zob_key;
 // } board_t;
 
-// currently optimizing for function speed
-typedef struct {
-  // Original board rep
-  piece_t pieces[ARR_SIZE]; // TODO: reduce to just 18 pieces, or get rid of altogether
-  color_t color_to_move;
-  uint64_t zob_key;
-
-  // Board rep augmentation
-  uint64_t white_pawns; // locations of white (tangerine) pieces on the gameboard
-  uint64_t black_pawns; // locations of black (lavender) pieces on the gameboard
-  uint64_t north; // 1 for north
-  uint64_t east; // 1 for east
-
-  // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for position
-  monarch_t white_monarch;
-  monarch_t black_monarch;
-
-} board_t;
-
 typedef struct {
   square_t sq;
   cardinal_dir_t dir;
 } monarch_t;
+
+// currently optimizing for function speed
+typedef struct {
+  // Original board rep
+  piece_t pieces[ARR_SIZE];  // TODO: reduce to just 18 pieces, or get rid of
+                             // altogether
+  color_t color_to_move;
+  uint64_t zob_key;
+
+  // Board rep augmentation
+  uint64_t
+      white_pawns;  // locations of white (tangerine) pieces on the gameboard
+  uint64_t
+      black_pawns;  // locations of black (lavender) pieces on the gameboard
+  uint64_t north;   // 1 for north
+  uint64_t east;    // 1 for east
+
+  // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for
+  // position
+  monarch_t white_monarch;
+  monarch_t black_monarch;
+
+} board_t;
 
 typedef struct {
   square_t sq;
@@ -85,7 +89,7 @@ void toggle_color_to_move(board_t* board);
 void check_board_zob(const board_t* board);
 square_t get_monarch(const board_t* board, color_t c);
 
-void rotate_piece(piece_t* p, rot_t rot);
+void rotate_piece(board_t board, piece_t* p, square_t sq, rot_t rot);
 
 laser_t get_laser_origin(const board_t* board, color_t c);
 void step_laser(const board_t* board, laser_t* laser);
