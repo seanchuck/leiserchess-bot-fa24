@@ -1,16 +1,22 @@
 #!/bin/bash
 
-# Usage: ./generate_config.sh <path_to_hash1> <path_to_hash2>
+# Usage: ./generate_config.sh <path_to_hash1> <path_to_hash2> [game_rounds]
 
-# Check if the correct number of arguments is passed
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 <path_to_hash1> <path_to_hash2>"
+# Check if at least two arguments are passed
+if [ "$#" -lt 2 ]; then
+    echo "Usage: $0 <path_to_hash1> <path_to_hash2> [game_rounds]"
     exit 1
 fi
 
 # Input hashes (full paths)
 path1=$1
 path2=$2
+
+# Default number of game rounds
+default_game_rounds=15
+
+# Use the third argument if provided, otherwise use the default
+game_rounds=${3:-$default_game_rounds}
 
 # Extract the basename from the paths
 hash1=$(basename "$path1")
@@ -32,17 +38,17 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 # Generate the configuration content
 cat << EOF > "$output_file"
 cpus = 8
-game_rounds = 15
+game_rounds = $game_rounds
 title = basic
 adjudicate = 200
 verbose = true
 
 player = bot_$short_hash1
-invoke = ../bin/$hash1
+invoke = $path1
 fis = 3 0.5
 
 player = bot_$short_hash2
-invoke = ../bin/$hash2
+invoke = $path2
 fis = 3 0.5
 EOF
 
