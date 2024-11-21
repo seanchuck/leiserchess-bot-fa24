@@ -1,16 +1,20 @@
 #!/bin/bash
 
-# Usage: ./generate_config.sh <hash1> <hash2>
+# Usage: ./generate_config.sh <path_to_hash1> <path_to_hash2>
 
 # Check if the correct number of arguments is passed
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 <hash1> <hash2>"
+    echo "Usage: $0 <path_to_hash1> <path_to_hash2>"
     exit 1
 fi
 
-# Input hashes
-hash1=$1
-hash2=$2
+# Input hashes (full paths)
+path1=$1
+path2=$2
+
+# Extract the basename from the paths
+hash1=$(basename "$path1")
+hash2=$(basename "$path2")
 
 # Extract the part after 'leiserchess_' and take the first 4 characters
 short_hash1=$(echo "$hash1" | sed -E 's/leiserchess_([a-zA-Z0-9]{4}).*/\1/')
