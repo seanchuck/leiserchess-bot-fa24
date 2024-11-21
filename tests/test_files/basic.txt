@@ -6,9 +6,9 @@ verbose = true
 
 player = basic_bot
 invoke = ../bin/leiserchess
-#fis = 3 0.5
+fis = 3 0.5
 
 player = nutcracker
 invoke = ../bin/leiserchess_referee
-#fis = 3 0.5
+fis = 3 0.5
 

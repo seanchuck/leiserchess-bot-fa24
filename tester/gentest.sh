@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# Usage: ./generate_config.sh <hash1> <hash2>
+
+# Check if the correct number of arguments is passed
+if [ "$#" -ne 2 ]; then
+    echo "Usage: $0 <hash1> <hash2>"
+    exit 1
+fi
+
+# Input hashes
+hash1=$1
+hash2=$2
+
+# Extract the part after 'leiserchess_' and take the first 4 characters
+short_hash1=$(echo "$hash1" | sed -E 's/leiserchess_([a-zA-Z0-9]{4}).*/\1/')
+short_hash2=$(echo "$hash2" | sed -E 's/leiserchess_([a-zA-Z0-9]{4}).*/\1/')
+
+# Directory to store the file
+output_dir="../tests/gentests"
+
+# Ensure the directory exists
+mkdir -p "$output_dir"
+
+# Generate the output file name
+output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
+
+# Generate the configuration content
+cat << EOF > "$output_file"
+cpus = 8
+game_rounds = 15
+title = basic
+adjudicate = 200
+verbose = true
+
+player = bot_$short_hash1
+invoke = ../bin/$hash1
+fis = 3 0.5
+
+player = bot_$short_hash2
+invoke = ../bin/$hash2
+fis = 3 0.5
+EOF
+
+echo "Configuration file generated: $output_file"
+
+# Run make test with the generated file
+echo "Running make test with TEST_FILE=$output_file..."
+make test TEST_FILE="$output_file"
