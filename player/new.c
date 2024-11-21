@@ -183,13 +183,11 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
   if (p->ply < OPEN_BOOK_DEPTH && USE_OB) {
     const char* lookup_best_move = try_lookup_table(p);
 
-// A best move from the lookup table was found. Return immediately!
-#if !NOTABLE
+    // A best move from the lookup table was found. Return immediately!
     if (lookup_best_move) {
       ret->lookup_best_move = lookup_best_move;
       return;
     }
-#endif
   }
 
   // Iterative deepening
@@ -297,9 +295,6 @@ void help() {
           "            This is mainly used to synchronize the engine with the"
           " GUI.\n");
   fprintf(OUT, "info move      - Make a move for current player.\n");
-  fprintf(OUT,
-          "info undomove  - undo a move previously done by 'move.'"
-          "No effect if there are no moves to undo\n");
   fprintf(OUT, "info             Sample usage: \n");
   fprintf(OUT, "info                 move j0j1: move a piece from j0 to j1\n");
   fprintf(OUT,
@@ -353,12 +348,6 @@ void help() {
           "info "
           "                setoption name fut_depth value 4: set"
           " fut_depth to 4\n");
-  fprintf(OUT,
-          "info validmoves - Display valid moves from a board position "
-          "given by input fen\n");
-  fprintf(OUT,
-          "info vcmoves - Display valid moves from the current "
-          "gameplay board position\n");
   fprintf(OUT, "info uci       - Display UCI version and options\n");
   fprintf(OUT, "\n");
 }
@@ -491,7 +480,6 @@ void write_laser(position_t* np, char* laser_origin_str, char* laser_str) {
 // agent using UCI to communicate with this bot.
 
 int main(int argc, char* argv[]) {
-  // game is an array of positions
   position_t* gme = (position_t*)malloc(sizeof(position_t) * MAX_PLY_IN_GAME);
 
   setbuf(stdout, NULL);
@@ -529,7 +517,6 @@ int main(int argc, char* argv[]) {
   double start_time = milliseconds();
 
   while (true) {
-    // fprint(OUT, "------------------\n")
     int n;
 
     if (fgets(istr, 20478, IN) != NULL) {
@@ -586,7 +573,7 @@ int main(int argc, char* argv[]) {
             bool draws = is_draw(&next);
             char fen[200];
             pos_to_fen(&next, fen);
-            fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
+            fprintf(OUT, "%s,%s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
                     laser_str, keyframe_fen, fen,
                     (white_wins ? "wwin"
                                 : (black_wins ? "bwin"
@@ -893,72 +880,9 @@ int main(int argc, char* argv[]) {
         continue;
       }
 
-      // // UCI ADDITIONS
-      // if (strcmp(tok[0], "movehistory") == 0) {
-      //   move_t mv;
-      //   char buf[MAX_CHARS_IN_MOVE];
-
-      //   fprintf(OUT, "[");
-
-      //   // print move by move
-      //   for (int j = 1; j <= ix; j++) {
-      //     mv = gme[j].last_move;
-      //     move_to_str(mv, buf, sizeof(mv));
-      //     fprintf(OUT, "%s, ", buf);
-      //   }
-      //   fprintf(OUT, "]");
-      //   continue;
-      // }
-
-      // // undo a move previously execute by "move"
-      // if (strcmp(tok[0], "undomove") == 0) {
-      //   if (ix > 0) {
-      //     ix--; // this gme ix will just be written over with next move
-      //     fprintf(OUT, "**undomove succesful**\n");
-      //   } else {
-      //     fprintf(OUT, "**No moves to undo**\n");
-      //   }
-      //   display(&gme[ix]);
-      //   continue;
-      // }
-
-      // // displays valid moves based on the current
-      // // board position
-      // if (strcmp(tok[0], "vcmoves") == 0) {
-      //   fprintf(OUT, "start\n");
-      //   position_t p = gme[ix];
-      //   position_t np;
-      //   sortable_move_t lst[MAX_NUM_MOVES];
-      //   int num_moves = generate_all(&p, lst);
-
-      //   // iterate over all possible moves
-      //   for (int i = 0; i < num_moves; ++i) {
-      //     char mv_str[MAX_CHARS_IN_MOVE];
-      //     move_t mv = get_move(lst[i]);
-      //     move_to_str(mv, mv_str, MAX_CHARS_IN_MOVE);
-      //     char laser_origin_str[5];
-      //     char laser_str[300];
-      //     move_piece(&p, &np, mv);
-      //     char keyframe_fen[200];
-      //     pos_to_fen(&np, keyframe_fen);
-      //     write_laser(&np, laser_origin_str, laser_str);
-      //     position_t next;
-      //     execute_turn(&p, &next, mv, false);
-      //     bool white_wins = player_wins(&next, WHITE);
-      //     bool black_wins = player_wins(&next, BLACK);
-      //     bool draws = is_draw(&next);
-      //     char fen[200];
-      //     pos_to_fen(&next, fen);
-      //     fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
-      //             laser_str, keyframe_fen, fen,
-      //             (white_wins ? "wwin"
-      //                         : (black_wins ? "bwin"
-      //                                       : (draws ? "draw" :
-      //                                       "ongoing"))));
-      //     }
-      //     fprintf(OUT, "end\n");
-      //     continue;
-      //   }
+      if (strcmp(tok[0], "test") == 0) {
+        continue;
+      }
 
       fprintf(OUT,
               "info Illegal command.  Use 'help' to see possible options.\n");

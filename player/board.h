@@ -62,10 +62,8 @@ typedef struct {
   uint64_t zob_key;
 
   // Board rep augmentation
-  uint64_t
-      white_pawns;  // locations of white (tangerine) pieces on the gameboard
-  uint64_t
-      black_pawns;  // locations of black (lavender) pieces on the gameboard
+  uint64_t white_pawns;  // locations of white (tangerine) pieces on the gameboard
+  uint64_t black_pawns;  // locations of black (lavender) pieces on the gameboard
   uint64_t north;   // 1 for north
   uint64_t east;    // 1 for east
 
