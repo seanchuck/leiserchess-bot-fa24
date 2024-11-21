@@ -5,9 +5,9 @@ adjudicate = 400
 verbose = true
 
 player = big_bot
-invoke = ../bin/leiserchess_16
+invoke = ../bin/leiserchess
 fis = 3 0.5
 
 player = small_bot
-invoke = ../bin/leiserchess_1
+invoke = ../bin/leiserchess
 fis = 3 0.5

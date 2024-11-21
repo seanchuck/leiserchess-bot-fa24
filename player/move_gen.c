@@ -149,7 +149,8 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
         // iterate over cardinal moves (jumps)
         for (int d = 0; d < (int)COUNT_OF(cardinals); d++) {
           cardinal_dir_t dir = cardinals[d];
-          square_t victim_sq = take_cardinal_step(sq, dir); // square jumping over
+          square_t victim_sq =
+              take_cardinal_step(sq, dir);  // square jumping over
 
           if (typ != PAWN)
             continue;  // only pawns can jump for these directions
@@ -165,7 +166,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
           for (int next_dir = 0; next_dir < (int)COUNT_OF(cardinals);
                next_dir++) {
             square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
-            
+
             // check if there are opponent pieces adjacent to landing square,
             // meaning jump is not allowed
             if (!square_eq(adjacent, victim_sq) &&
@@ -186,7 +187,8 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
           sortable_move_list[move_count++] = make_sortable(mv);
         }
 
-        // Rotations: For all non-360-degree rotations (i.e., not rot==0, which is NONE)
+        // Rotations: For all non-360-degree rotations (i.e., not rot==0, which
+        // is NONE)
         for (int rot = 1; rot < NUM_ROT; ++rot) {
           tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
           move_t mv = move_of((rot_t)rot, sq, sq);
@@ -207,7 +209,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
                        move_count);
-  return move_count; // actually move list stored in sortable_move_list
+  return move_count;  // actually move list stored in sortable_move_list
 }
 
 int generate_all_with_color(position_t* p, sortable_move_t* sortable_move_list,
@@ -284,7 +286,7 @@ void move_piece(position_t* old, position_t* out, move_t mv) {
     }
   } else {  // rotation
     // remove from_piece from from_sq in hash
-    rotate_piece(&from_piece, rot);  // rotate from_piece
+    rotate_piece(out->board, &from_piece, from_sq, rot);  // rotate from_piece
     set_piece_at(&out->board, from_sq,
                  from_piece);  // place rotated piece on board
   }
