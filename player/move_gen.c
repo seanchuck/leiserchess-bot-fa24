@@ -13,12 +13,14 @@
 #include "move_gen.h"
 #include "search.h"
 #include "tbassert.h"
+#include "board.h"
 #include "util.h"
 #include "zob.h"
 
 // -----------------------------------------------------------------------------
 // Piece getters and setters (including color, ptype, orientation)
 // -----------------------------------------------------------------------------
+
 
 move_list_t ordinal_moves[8][8] = {
   {
@@ -423,9 +425,6 @@ move_list_t ordinal_moves[8][8] = {
   },
 };
 
-// TODO: cardinal moves
-// TODO: rotational moves
-
 // which color is moving next
 color_t color_to_move_of(const position_t* p) {
   if ((p->ply & 1) == 0) {
@@ -506,6 +505,11 @@ square_t fire_laser(const position_t* p, color_t c) {
   return laser.sq;
 }
 
+
+int in_bounds(int row, int col) {
+  return (row >= 0 && col >= 0) && (row < 8 && col < 8);
+}
+
 // Generate all moves from position p.  Returns number of moves.
 //
 // https://www.chessprogramming.org/Move_Generation
@@ -514,108 +518,125 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   int move_count = 0;
 
-  // iterate over the columns
-  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-    // iterate over the rows
-    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      square_t sq = square_of(fil, rnk);
-      piece_t piece = get_piece_at(&p->board, sq);
+  board_t board = p->board;
+  uint64_t black_pawns = board.black_pawns;
+  uint64_t white_pawns = board.white_pawns;
+  uint64_t black_pieces = board.black_pawns;
+  uint64_t white_pieces = board.white_pawns;
 
-      ptype_t typ = piece.typ;
-      color_t color = piece.color;
+  // add the monarchs to the pieces boards
+  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 1);
+  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 1);
 
-      if (typ == PAWN || typ == MONARCH) {
-        if (color != color_to_move) {  // Wrong color: not color_to_move
-          continue;
-        }
+  uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
+  // uint64_t other_pieces = (color_to_move == BLACK) ? white_pieces : black_pieces;
+  uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
+  monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
 
-        // directions -- > move diagonally (pawns and monarchs; no jumps)
-        // ordinal_dir_t valid_moves[] = { 
-        //     make_ordinal(NORTH, WEST), make_ordinal(NORTH, EAST),
-        //     make_ordinal(SOUTH, EAST), make_ordinal(SOUTH, WEST)};
+  // directions -- > move diagonally
+  ordinal_dir_t valid_moves[] = {
+      make_ordinal(NORTH, WEST), make_ordinal(NORTH, EAST),
+      make_ordinal(SOUTH, EAST), make_ordinal(SOUTH, WEST)};
 
-        move_list_t valid_moves = ordinal_moves[fil][rnk];
-        // printf("index is: %d\n", rnk * 16 + fil);
-
-        // 1. iterate over ordinal moves
-        for (int d = 0; d < valid_moves.len; d++) {
-          sortable_move_t mv = valid_moves.move_list[d];
-          // printf("current: %d\n", sq.val);
-          // printf("from sq: %d\n", mv.mv.from_sq.val);
-          // printf("going to: %d\n\n", mv.mv.to_sq.val);
-
-          // ordinal_dir_t dir = valid_moves[d];
-          // square_t dest = take_ordinal_step(sq, dir);
-          square_t dest = mv.mv.to_sq;
-          // space is occupied
-          if (get_piece_at(&p->board, dest).typ != EMPTY) continue;
-
-          VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
-          tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
-
-          // create a move object
-          // move_t mv = move_of(NO_ROT, sq, dest);
-          // add move object to the move list (make_sortable does what ??)
-          sortable_move_list[move_count++] = mv;
-
-          VERBOSE_LOG_MOVE(1, "After: %s\n",
-                           get_move(sortable_move_list[move_count - 1]));
-        }
-
-        // cardinal moves: monarchs or jumping pawns
-        cardinal_dir_t cardinals[] = {
+  cardinal_dir_t cardinals[] = {
             cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
             cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
 
-        // 2. iterate over cardinal moves (jumps)
-        for (int d = 0; d < 4; d++) {
-          cardinal_dir_t dir = cardinals[d];
-          square_t victim_sq =
-              take_cardinal_step(sq, dir);  // square jumping over
+  while (player_pieces) {
+    // printf("%d\n", color_to_move);
+    // printf("%lx\n", player_pieces);
+    // printf("%lx\n", player_pieces);
+    uint64_t lsb = (player_pieces & -player_pieces); // index of first 1
+    int index = __builtin_ctzl(lsb);
+    player_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
+    // printf("%lx\n", player_pieces);
 
-          if (typ != PAWN)
-            continue;  // only pawns can jump for these directions
 
-          // to jump: requires opponent pawn in adjacent square
-          if (get_piece_at(&p->board, victim_sq).typ != PAWN ||
-              get_piece_at(&p->board, victim_sq).color == color_to_move)
-            continue;
+    // column-major order; this fil and rnk based on the 8x8 board
+    int fil = index / 8; // correct???
+    int rnk = 7 - index % 8;
+    square_t sq = square_of(fil, rnk);
 
-          square_t dest =
-              take_cardinal_step(victim_sq, dir);  // one more step in same dir from victim square
-          bool blocked_jump = false;
+    ptype_t typ = (player_monarch.sq.val == sq.val) ? MONARCH : PAWN;
 
-          for (int next_dir = 0; next_dir < 4; next_dir++) {
-            square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
+    // iterate over ordinal moves
+    for (int d = 0; d < 4; d++) {
+      ordinal_dir_t dir = valid_moves[d];
+      square_t dest = take_ordinal_step(sq, dir);
+      int d_rnk = rnk_of(dest);
+      int d_fil = fil_of(dest);
 
-            // check if there are opponent pieces adjacent to landing square,
-            // meaning jump is not allowed
-            if (!square_eq(adjacent, victim_sq) &&
-                get_piece_at(&p->board, adjacent).typ == PAWN &&
-                get_piece_at(&p->board, adjacent).color != color_to_move) {
-              blocked_jump = true;
-              break;
-            }
-          }
-          if (blocked_jump)
-            continue;
+      // check if destination square is in-bounds and open
+      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
+          get_val_in_bitmap(white_pieces, dest)) 
+          continue;
 
-          // can't jump into occupied destination square
-          if (get_piece_at(&p->board, dest).typ != EMPTY) continue;
+      VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
+      tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
 
-          // add move to possible move list
-          move_t mv = move_of(NO_ROT, sq, dest);
-          sortable_move_list[move_count++] = make_sortable(mv);
-        }
+      move_t mv = move_of(NO_ROT, sq, dest);
+      sortable_move_list[move_count++] = make_sortable(mv);
 
-        // Rotations: For all non-360-degree rotations (i.e., not rot==0, which
-        // is NONE)
-        for (int rot = 1; rot < NUM_ROT; ++rot) {
-          tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
-          move_t mv = move_of((rot_t)rot, sq, sq);
-          sortable_move_list[move_count++] = make_sortable(mv);
+      VERBOSE_LOG_MOVE(1, "After: %s\n",
+                        get_move(sortable_move_list[move_count - 1]));
+    }
+    
+    // iterate over cardinal moves (jumps)
+    for (int d = 0; d < 4; d++) {
+      cardinal_dir_t dir = cardinals[d];
+      square_t victim_sq = take_cardinal_step(sq, dir);  // square jumping over
+
+      if (typ != PAWN)
+        continue;  // only pawns can jump for these directions
+
+      int v_rnk = rnk_of(victim_sq);
+      int v_fil = fil_of(victim_sq);
+
+       // there must be an oppponent pawn to jump over
+      if (!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq))
+        continue;
+
+      square_t dest =
+          take_cardinal_step(victim_sq, dir);  // jump over next square
+      bool blocked_jump = false;
+
+      for (int next_dir = 0; next_dir < 4; next_dir++) {
+        square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
+
+        // check if there are opponent pieces adjacent to landing square,
+        // meaning jump is not allowed
+        int adj_rnk = rnk_of(adjacent);
+        int adj_fil = fil_of(adjacent);
+        if (!square_eq(adjacent, victim_sq) &&
+            in_bounds(adj_rnk, adj_fil) &&
+            get_val_in_bitmap(other_pawns, adjacent)) {
+          blocked_jump = true;
+          break;
         }
       }
+      if (blocked_jump) {
+        continue;
+      }
+
+      int d_rnk = rnk_of(dest);
+      int d_fil = fil_of(dest);
+
+      // destination square must be open!
+      if (!in_bounds(d_rnk, d_fil) || 
+          get_val_in_bitmap(black_pieces, dest) || 
+          get_val_in_bitmap(white_pieces, dest)) continue;
+
+      // add move to possible move list
+      move_t mv = move_of(NO_ROT, sq, dest);
+      sortable_move_list[move_count++] = make_sortable(mv);
+    }
+
+    // Rotations: For all non-360-degree rotations (i.e., not rot==0, which
+    // is NONE)
+    for (int rot = 1; rot < NUM_ROT; ++rot) {
+      tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
+      move_t mv = move_of((rot_t)rot, sq, sq);
+      sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
 
@@ -624,15 +645,18 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     square_t monarch = get_monarch(&p->board, color_to_move);
     tbassert(get_piece_at(&p->board, monarch).typ == MONARCH,
              "Detected successful laser fire without monarch");
-    move_t mv = move_of(NO_ROT, monarch, monarch); // move monarch with a no_rot
+    move_t mv = move_of(NO_ROT, monarch, monarch);
     sortable_move_list[move_count++] = make_sortable(mv);
   }
 
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
                        move_count);
+
+  // remove the monarchs we added to the bitboards
+  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 0);
+  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 0);
   return move_count;  // actually move list stored in sortable_move_list
 }
-
 
 int generate_all_with_color(position_t* p, sortable_move_t* sortable_move_list,
                             color_t color) {
@@ -814,7 +838,10 @@ void display(const position_t* p) {
   printf("info White Monarch: %s\n", buf);
   square_to_str(get_monarch(&p->board, BLACK), buf, MAX_CHARS_IN_MOVE);
   printf("info Black Monarch: %s\n", buf);
-  printf("info");
+  printf("info\n");
+  printf("original rep board:\n");
+
+  // - - -- -- - -- piece board display -- - -- -- -- - 
   for (coord_t rnk = BOARD_WIDTH - 1; rnk >= 0; --rnk) {
     printf("\ninfo %1d ", rnk);
     for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
@@ -840,6 +867,65 @@ void display(const position_t* p) {
       }
     }
   }
+  printf("\ninfo    ");
+  for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
+    printf(" %c ", 'a' + fil);
+  }
+  printf("\n");
+  printf("DoneDisplay\n");  // DO NOT DELETE THIS LINE!!! It is needed for the
+                            // autotester.
+  printf("\n");
+
+  // - - -- - -- -- - -BITBOARD DISPLAY -- - -- -- --- 
+  printf("bit board:\n");
+  uint64_t black_pawns = p->board.black_pawns;
+  uint64_t white_pawns = p->board.white_pawns;
+  uint64_t east = p->board.east;
+  uint64_t north = p->board.north;
+  monarch_t white_monarch = p->board.white_monarch;
+  monarch_t black_monarch = p->board.black_monarch;
+
+  for (coord_t rnk = BOARD_WIDTH - 1; rnk >= 0; --rnk) {
+    printf("\ninfo %1d ", rnk);
+    for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
+      uint8_t board_index = fil * BOARD_WIDTH + (7 - rnk); // row major order TODO: make macro
+      square_t sq = square_of(fil, rnk);
+      piece_t piece = get_piece_at(&p->board, sq);
+
+      // monarch at this position
+      if (square_eq(square_of(fil, rnk), white_monarch.sq) || 
+          (square_eq(square_of(fil, rnk), black_monarch.sq))) {
+        monarch_t monarch_to_display = (square_eq(square_of(fil, rnk), white_monarch.sq)) ? white_monarch : black_monarch;
+        cardinal_dir_t dir = monarch_to_display.dir;
+        char direction_char =
+              dir.is_file_dir
+                  ? file_dir_to_char(dir.file_dir, piece.color == WHITE)
+                  : rank_dir_to_char(dir.rank_dir, piece.color == WHITE);
+        printf(" %c%c", direction_char, direction_char);
+      } 
+
+      // display the pawns
+      if (black_pawns & (1ull << board_index) || white_pawns & (1ull << board_index)) {
+        bool is_white = white_pawns & (1ull << board_index);
+        ordinal_dir_t dir = {
+          .file_component = {
+            .is_north = north & (1ull << board_index)
+            }, 
+          .rank_component = {
+            .is_east = east & (1ull << board_index)
+            }
+          };
+
+        // prints as a white or black pieces based on white_pawns & (1ull << board_index)
+        printf(" %c%c",
+                file_dir_to_char(dir.file_component,is_white),
+                rank_dir_to_char(dir.rank_component, is_white));
+
+      } else { // empty square
+        printf(" --");
+      }
+    }
+  }
 
   printf("\ninfo    ");
   for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
@@ -849,6 +935,8 @@ void display(const position_t* p) {
   printf("DoneDisplay\n");  // DO NOT DELETE THIS LINE!!! It is needed for the
                             // autotester.
   printf("\n");
+
+
 }
 
 // -----------------------------------------------------------------------------
