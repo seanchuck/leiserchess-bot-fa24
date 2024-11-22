@@ -38,6 +38,14 @@ typedef struct {
   move_t mv;
 } sortable_move_t;
 
+// for our statically-defined move caches
+#define MAX_MOVES_PER_POSITION 4
+typedef struct {
+  int len; // number valid
+  sortable_move_t move_list[MAX_MOVES_PER_POSITION];
+} move_list_t;
+
+
 #define MAX_ZAPPED MAX_PAWNS
 
 typedef struct victims_t {
