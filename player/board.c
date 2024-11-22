@@ -44,7 +44,7 @@ int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
   int col = fil_of(sq);
 
   uint8_t* array = (uint8_t*)&bitmap;
-  return (array[row] >> (8 - col - 1)) & 1U;
+  return (array[col] >> (8 - row - 1)) & 1U;
 }
 
 /*
@@ -56,9 +56,9 @@ void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
 
   uint8_t* array = (uint8_t*)bitmap;
   if (val == 0)
-    array[row] &= ~(1 << (7 - col));
+    array[col] &= ~(1 << (7 - row));
   else
-    array[row] |= (1 << (7 - col));
+    array[col] |= (1 << (7 - row));
 }
 
 piece_t get_piece_at(const board_t* board, square_t sq) {

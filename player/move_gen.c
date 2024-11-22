@@ -123,7 +123,8 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
   set_val_in_bitmap(&white_objects, board.white_monarch.sq, 1);
 
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
-  uint64_t to_move = (color_to_move == BLACK) ? black_objects : white_objects;
+  uint64_t other_objects = (color_to_move == BLACK) ? white_objects : black_objects;
+  int64_t to_move = (int64_t)(color_to_move == BLACK) ? black_objects : white_objects;
   monarch_t appropriate_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
 
   // directions -- > move diagonally
@@ -136,86 +137,86 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
             cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
 
   while (to_move) {
-    char lsb = (to_move & -to_move); // index of first 0
-    char index = __builtin_ctz(lsb);
-    to_move &= ~(1 << index); // clear the bit so it is not searched again
+    int64_t lsb = (to_move & -to_move); // index of first 0
+    int index = __builtin_ctzl(lsb);
+    to_move &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
 
-    int fil = 7 - (index % 8);
-    int rnk = 7 - (index / 8);
+    int fil = 7 - (index / 8);
+    int rnk = 7 - (index % 8);
 
     square_t sq = square_of(fil, rnk);
     ptype_t typ = (appropriate_monarch.sq.val == sq.val) ? MONARCH : PAWN;
 
-    if (typ == PAWN || typ == MONARCH) {
-      // iterate over ordinal moves
-      for (int d = 0; d < 4; d++) {
-        ordinal_dir_t dir = valid_moves[d];
-        square_t dest = take_ordinal_step(sq, dir);
-        int d_rnk = rnk + ((dir.rank_component.is_east) ? 1 : -1);
-        int d_fil = fil + ((dir.file_component.is_north) ? 1 : -1);
-        if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_objects, dest) || get_val_in_bitmap(white_objects, dest)) continue;
+    // iterate over ordinal moves
+    for (int d = 0; d < 4; d++) {
+      ordinal_dir_t dir = valid_moves[d];
+      square_t dest = take_ordinal_step(sq, dir);
+      int d_rnk = rnk_of(dest);
+      int d_fil = fil_of(dest);
+      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_objects, dest) || get_val_in_bitmap(white_objects, dest)) continue;
 
-        VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
-        tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
+      VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
+      tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
 
-        move_t mv = move_of(NO_ROT, sq, dest);
-        sortable_move_list[move_count++] = make_sortable(mv);
+      move_t mv = move_of(NO_ROT, sq, dest);
+      sortable_move_list[move_count++] = make_sortable(mv);
 
-        VERBOSE_LOG_MOVE(1, "After: %s\n",
-                          get_move(sortable_move_list[move_count - 1]));
-      }
-      
+      VERBOSE_LOG_MOVE(1, "After: %s\n",
+                        get_move(sortable_move_list[move_count - 1]));
+    }
+    
 
-      // iterate over cardinal moves (jumps)
-      for (int d = 0; d < 4; d++) {
-        cardinal_dir_t dir = cardinals[d];
-        square_t victim_sq =
-            take_cardinal_step(sq, dir);  // square jumping over
+    // iterate over cardinal moves (jumps)
+    for (int d = 0; d < 4; d++) {
+      cardinal_dir_t dir = cardinals[d];
+      square_t victim_sq =
+          take_cardinal_step(sq, dir);  // square jumping over
 
-        if (typ != PAWN)
-          continue;  // only pawns can jump for these directions
+      if (typ != PAWN)
+        continue;  // only pawns can jump for these directions
 
-        int d_rnk = rnk + ((dir.rank_dir.is_east) ? 1 : -1);
-        int d_fil = fil + ((dir.file_dir.is_north) ? 1 : -1);
-        if (in_bounds(d_rnk, d_fil) && !get_val_in_bitmap(other_pawns, victim_sq))
-          continue;  // there must be a pawn in next square
+      int d_rnk = rnk_of(victim_sq);
+      int d_fil = fil_of(victim_sq);
+      if (!in_bounds(d_rnk, d_fil) || (in_bounds(d_rnk, d_fil) && !get_val_in_bitmap(other_pawns, victim_sq)))
+        continue;  // there must be a pawn in next square
 
-        square_t dest =
-            take_cardinal_step(victim_sq, dir);  // jump over next square
-        bool blocked_jump = false;
+      square_t dest =
+          take_cardinal_step(victim_sq, dir);  // jump over next square
+      bool blocked_jump = false;
 
-        for (int next_dir = 0; next_dir < 4; next_dir++) {
-          square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
+      for (int next_dir = 0; next_dir < 4; next_dir++) {
+        square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
 
-          // check if there are opponent pieces adjacent to landing square,
-          // meaning jump is not allowed
-          if (!square_eq(adjacent, victim_sq) &&
-              get_val_in_bitmap(other_pawns, adjacent)) {
-            blocked_jump = true;
-            break;
-          }
+        // check if there are opponent pieces adjacent to landing square,
+        // meaning jump is not allowed
+        int d_rnk = rnk_of(adjacent);
+        int d_fil = fil_of(adjacent);
+        if (!square_eq(adjacent, victim_sq) &&
+            in_bounds(d_rnk, d_fil) &&
+            get_val_in_bitmap(other_objects, adjacent)) {
+          blocked_jump = true;
+          break;
         }
-        if (blocked_jump) {
-          continue;
-        }
-
-        if (get_piece_at(&p->board, dest).typ != EMPTY) continue;
-        d_rnk += ((dir.rank_dir.is_east) ? 1 : -1);
-        d_fil += ((dir.file_dir.is_north) ? 1 : -1);
-        if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_objects, dest) || get_val_in_bitmap(white_objects, dest)) continue;
-
-        // add move to possible move list
-        move_t mv = move_of(NO_ROT, sq, dest);
-        sortable_move_list[move_count++] = make_sortable(mv);
+      }
+      if (blocked_jump) {
+        continue;
       }
 
-      // Rotations: For all non-360-degree rotations (i.e., not rot==0, which
-      // is NONE)
-      for (int rot = 1; rot < NUM_ROT; ++rot) {
-        tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
-        move_t mv = move_of((rot_t)rot, sq, sq);
-        sortable_move_list[move_count++] = make_sortable(mv);
-      }
+      d_rnk += rnk_of(dest);
+      d_fil += fil_of(dest);
+      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_objects, dest) || get_val_in_bitmap(white_objects, dest)) continue;
+
+      // add move to possible move list
+      move_t mv = move_of(NO_ROT, sq, dest);
+      sortable_move_list[move_count++] = make_sortable(mv);
+    }
+
+    // Rotations: For all non-360-degree rotations (i.e., not rot==0, which
+    // is NONE)
+    for (int rot = 1; rot < NUM_ROT; ++rot) {
+      tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
+      move_t mv = move_of((rot_t)rot, sq, sq);
+      sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
 
