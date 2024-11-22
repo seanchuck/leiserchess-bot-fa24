@@ -87,6 +87,9 @@ void toggle_color_to_move(board_t* board);
 void check_board_zob(const board_t* board);
 square_t get_monarch(const board_t* board, color_t c);
 
+void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val);
+int get_val_in_bitmap(uint64_t bitmap, square_t sq);
+
 void rotate_piece(board_t* board, piece_t* p, square_t sq, rot_t rot);
 
 laser_t get_laser_origin(const board_t* board, color_t c);

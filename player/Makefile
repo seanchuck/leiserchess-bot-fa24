@@ -17,7 +17,7 @@ DEP := $(OBJ:%.o=%.d)
 UNAME := $(shell uname)
 LOCAL := 0
 DEBUG := 0
-FLTO := 0
+FLTO := 1
 VERBOSE := 0
 
 COMMONFLAGS := -Wall -Werror -Wextra

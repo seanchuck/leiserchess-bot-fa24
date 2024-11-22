@@ -50,11 +50,11 @@ int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
 /*
   Set the value at bit <idx> in <bitmap>
 */
-void set_val_in_bitmap(uint64_t bitmap, square_t sq, char val) {
+void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
   int row = rnk_of(sq);
   int col = fil_of(sq);
 
-  uint8_t* array = (uint8_t*)&bitmap;
+  uint8_t* array = (uint8_t*)bitmap;
   if (val == 0)
     array[row] &= ~(1 << (7 - col));
   else
@@ -80,9 +80,11 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
       (piece.color == BLACK) ? &(board->black_monarch) : &(board->white_monarch);
 
   if (piece.typ == EMPTY) {
-    set_val_in_bitmap(*board_to_move, sq, 0);
+    set_val_in_bitmap(board_to_move, sq, 0);
   } else if (piece.typ == PAWN) {
-    set_val_in_bitmap(*board_to_move, sq, 1);
+    set_val_in_bitmap(board_to_move, sq, 1);
+    set_val_in_bitmap(&board->north, sq, piece.pawn_ori.file_component.is_north);
+    set_val_in_bitmap(&board->east, sq, piece.pawn_ori.rank_component.is_east);
   } else if (piece.typ == MONARCH) {
     (*monarch_to_move).sq = sq;
     (*monarch_to_move).dir = piece.monarch_ori;
@@ -127,8 +129,8 @@ square_t get_monarch(const board_t* board, color_t c) {
 void rotate_piece(board_t* board, piece_t* p, square_t sq, rot_t rot) {
   if (p->typ == PAWN) {
     p->pawn_ori = rotate_ordinal(p->pawn_ori, rot);
-    set_val_in_bitmap(board->north, sq, p->pawn_ori.file_component.is_north);
-    set_val_in_bitmap(board->east, sq, p->pawn_ori.rank_component.is_east);
+    set_val_in_bitmap(&board->north, sq, p->pawn_ori.file_component.is_north);
+    set_val_in_bitmap(&board->east, sq, p->pawn_ori.rank_component.is_east);
   } else {
     p->monarch_ori = rotate_cardinal(p->monarch_ori, rot);
     if (p->color == WHITE) {
