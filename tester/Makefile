@@ -14,7 +14,7 @@ bayeselo:
 	cd BayesElo && $(MAKE)
 
 referee:
-	cp ../player/leiserchess ./referee
+	cp ../player/leiserchess_referee ./referee
 
 .PHONY: clean
 clean:
