@@ -529,7 +529,6 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
   set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 1);
 
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
-  // uint64_t other_pieces = (color_to_move == BLACK) ? white_pieces : black_pieces;
   uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
   monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
 
@@ -553,11 +552,11 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
 
     // column-major order; this fil and rnk based on the 8x8 board
-    int fil = index / 8; // correct???
-    int rnk = 7 - index % 8;
+    int fil = file_from_board_index(index);
+    int rnk = rank_from_board_index(index);
     square_t sq = square_of(fil, rnk);
 
-    ptype_t typ = (player_monarch.sq.val == sq.val) ? MONARCH : PAWN;
+    ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
 
     // iterate over ordinal moves
     for (int d = 0; d < 4; d++) {
@@ -888,7 +887,7 @@ void display(const position_t* p) {
   for (coord_t rnk = BOARD_WIDTH - 1; rnk >= 0; --rnk) {
     printf("\ninfo %1d ", rnk);
     for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
-      uint8_t board_index = fil * BOARD_WIDTH + (7 - rnk); // row major order TODO: make macro
+      uint8_t board_index = get_board_index(fil, rnk); // row major order TODO: make macro
       square_t sq = square_of(fil, rnk);
       piece_t piece = get_piece_at(&p->board, sq);
 

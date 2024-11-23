@@ -35,6 +35,12 @@ board_t init_board() {
   return result;
 }
 
+// helpers for our board rep
+// NOTE: don't confuse gameboard (8x8) index with padded board (16x16) index
+int file_from_board_index(int index){return index / BOARD_WIDTH;}
+int rank_from_board_index(int index){return 7 - (index % BOARD_WIDTH);}
+int get_board_index(int file, int rank) {return file * BOARD_WIDTH + (7 - rank);}
+
 // TODO: change square to not be padded
 /*
   Gets the value at bit <idx> in <bitmap>

@@ -61,7 +61,10 @@ typedef struct {
   color_t color_to_move;
   uint64_t zob_key;
 
-  // Board rep augmentation
+  // Board rep augmentation, in column-major order
+  // In line with chess board convention:
+  //  LSB is (0, 0), which is bottom left corner
+  //  MSB is (7, 7), which is top left corner
   uint64_t white_pawns;  // locations of white (tangerine) pieces on the gameboard
   uint64_t black_pawns;  // locations of black (lavender) pieces on the gameboard
   uint64_t north;   // 1 for north
@@ -81,6 +84,11 @@ typedef struct {
 } laser_t;
 
 board_t init_board();
+
+int file_from_board_index(int index);
+int rank_from_board_index(int index);
+int get_board_index(int file, int rank);
+
 piece_t get_piece_at(const board_t* board, square_t sq);
 void set_piece_at(board_t* board, square_t sq, piece_t piece);
 void toggle_color_to_move(board_t* board);
