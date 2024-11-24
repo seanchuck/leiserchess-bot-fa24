@@ -888,6 +888,45 @@ int main(int argc, char* argv[]) {
         do_perft(&gme[ix], depth);
         continue;
       }
+      if (strcmp(tok[0], "depth3") == 0) {
+          int count = 0;
+          fprintf(OUT, "Depth 3 Moves:\n");
+
+          sortable_move_t lst[MAX_NUM_MOVES];
+          int num_moves = generate_all(gme, lst);
+          position_t np1, np2;
+
+          for (int i = 0; i < num_moves; i++) {
+              move_t mv1 = get_move(lst[i]);
+              execute_turn(gme, &np1, mv1, false);
+
+              sortable_move_t lst2[MAX_NUM_MOVES];
+              int num_moves2 = generate_all(&np1, lst2);
+
+              for (int j = 0; j < num_moves2; j++) {
+                  move_t mv2 = get_move(lst2[j]);
+                  execute_turn(&np1, &np2, mv2, false);
+
+                  sortable_move_t lst3[MAX_NUM_MOVES];
+                  int num_moves3 = generate_all(&np2, lst3);
+
+                  for (int k = 0; k < num_moves3; k++) {
+                      move_t mv3 = get_move(lst3[k]);
+
+                      char move_str[MAX_CHARS_IN_MOVE];
+                      move_to_str(mv3, move_str, MAX_CHARS_IN_MOVE);
+
+                      // Debug output to verify each move
+                      fprintf(OUT, "%s, ", move_str);
+
+                      count++;
+                  }
+              }
+          }
+
+          fprintf(OUT, "Total moves at depth 3: %d\n", count);
+      }
+
 
   //     // UCI ADDITIONS
   //     if (strcmp(tok[0], "movehistory") == 0) {

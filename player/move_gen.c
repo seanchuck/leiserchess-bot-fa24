@@ -21,6 +21,410 @@
 // Piece getters and setters (including color, ptype, orientation)
 // -----------------------------------------------------------------------------
 
+
+move_list_t ordinal_moves[8][8] = {
+  {
+    {.len = 1, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 68}, .to_sq = {.val = 85}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 69}, .to_sq = {.val = 86}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 69}, .to_sq = {.val = 84}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 70}, .to_sq = {.val = 87}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 70}, .to_sq = {.val = 85}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 71}, .to_sq = {.val = 88}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 71}, .to_sq = {.val = 86}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 72}, .to_sq = {.val = 89}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 72}, .to_sq = {.val = 87}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 73}, .to_sq = {.val = 90}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 73}, .to_sq = {.val = 88}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 74}, .to_sq = {.val = 91}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 74}, .to_sq = {.val = 89}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 1, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 75}, .to_sq = {.val = 90}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 84}, .to_sq = {.val = 101}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 84}, .to_sq = {.val = 69}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 85}, .to_sq = {.val = 102}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 85}, .to_sq = {.val = 100}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 85}, .to_sq = {.val = 70}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 85}, .to_sq = {.val = 68}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 86}, .to_sq = {.val = 103}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 86}, .to_sq = {.val = 101}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 86}, .to_sq = {.val = 71}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 86}, .to_sq = {.val = 69}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 87}, .to_sq = {.val = 104}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 87}, .to_sq = {.val = 102}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 87}, .to_sq = {.val = 72}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 87}, .to_sq = {.val = 70}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 88}, .to_sq = {.val = 105}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 88}, .to_sq = {.val = 103}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 88}, .to_sq = {.val = 73}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 88}, .to_sq = {.val = 71}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 89}, .to_sq = {.val = 106}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 89}, .to_sq = {.val = 104}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 89}, .to_sq = {.val = 74}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 89}, .to_sq = {.val = 72}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 90}, .to_sq = {.val = 107}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 90}, .to_sq = {.val = 105}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 90}, .to_sq = {.val = 75}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 90}, .to_sq = {.val = 73}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 91}, .to_sq = {.val = 106}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 91}, .to_sq = {.val = 74}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 100}, .to_sq = {.val = 117}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 100}, .to_sq = {.val = 85}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 101}, .to_sq = {.val = 118}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 101}, .to_sq = {.val = 116}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 101}, .to_sq = {.val = 86}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 101}, .to_sq = {.val = 84}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 102}, .to_sq = {.val = 119}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 102}, .to_sq = {.val = 117}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 102}, .to_sq = {.val = 87}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 102}, .to_sq = {.val = 85}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 103}, .to_sq = {.val = 120}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 103}, .to_sq = {.val = 118}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 103}, .to_sq = {.val = 88}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 103}, .to_sq = {.val = 86}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 104}, .to_sq = {.val = 121}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 104}, .to_sq = {.val = 119}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 104}, .to_sq = {.val = 89}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 104}, .to_sq = {.val = 87}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 105}, .to_sq = {.val = 122}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 105}, .to_sq = {.val = 120}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 105}, .to_sq = {.val = 90}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 105}, .to_sq = {.val = 88}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 106}, .to_sq = {.val = 123}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 106}, .to_sq = {.val = 121}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 106}, .to_sq = {.val = 91}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 106}, .to_sq = {.val = 89}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 107}, .to_sq = {.val = 122}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 107}, .to_sq = {.val = 90}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 116}, .to_sq = {.val = 133}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 116}, .to_sq = {.val = 101}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 117}, .to_sq = {.val = 134}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 117}, .to_sq = {.val = 132}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 117}, .to_sq = {.val = 102}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 117}, .to_sq = {.val = 100}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 118}, .to_sq = {.val = 135}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 118}, .to_sq = {.val = 133}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 118}, .to_sq = {.val = 103}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 118}, .to_sq = {.val = 101}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 119}, .to_sq = {.val = 136}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 119}, .to_sq = {.val = 134}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 119}, .to_sq = {.val = 104}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 119}, .to_sq = {.val = 102}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 120}, .to_sq = {.val = 137}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 120}, .to_sq = {.val = 135}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 120}, .to_sq = {.val = 105}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 120}, .to_sq = {.val = 103}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 121}, .to_sq = {.val = 138}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 121}, .to_sq = {.val = 136}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 121}, .to_sq = {.val = 106}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 121}, .to_sq = {.val = 104}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 122}, .to_sq = {.val = 139}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 122}, .to_sq = {.val = 137}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 122}, .to_sq = {.val = 107}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 122}, .to_sq = {.val = 105}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 123}, .to_sq = {.val = 138}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 123}, .to_sq = {.val = 106}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 132}, .to_sq = {.val = 149}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 132}, .to_sq = {.val = 117}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 133}, .to_sq = {.val = 150}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 133}, .to_sq = {.val = 148}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 133}, .to_sq = {.val = 118}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 133}, .to_sq = {.val = 116}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 134}, .to_sq = {.val = 151}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 134}, .to_sq = {.val = 149}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 134}, .to_sq = {.val = 119}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 134}, .to_sq = {.val = 117}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 135}, .to_sq = {.val = 152}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 135}, .to_sq = {.val = 150}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 135}, .to_sq = {.val = 120}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 135}, .to_sq = {.val = 118}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 136}, .to_sq = {.val = 153}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 136}, .to_sq = {.val = 151}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 136}, .to_sq = {.val = 121}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 136}, .to_sq = {.val = 119}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 137}, .to_sq = {.val = 154}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 137}, .to_sq = {.val = 152}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 137}, .to_sq = {.val = 122}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 137}, .to_sq = {.val = 120}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 138}, .to_sq = {.val = 155}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 138}, .to_sq = {.val = 153}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 138}, .to_sq = {.val = 123}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 138}, .to_sq = {.val = 121}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 139}, .to_sq = {.val = 154}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 139}, .to_sq = {.val = 122}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 148}, .to_sq = {.val = 165}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 148}, .to_sq = {.val = 133}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 149}, .to_sq = {.val = 166}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 149}, .to_sq = {.val = 164}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 149}, .to_sq = {.val = 134}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 149}, .to_sq = {.val = 132}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 150}, .to_sq = {.val = 167}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 150}, .to_sq = {.val = 165}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 150}, .to_sq = {.val = 135}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 150}, .to_sq = {.val = 133}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 151}, .to_sq = {.val = 168}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 151}, .to_sq = {.val = 166}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 151}, .to_sq = {.val = 136}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 151}, .to_sq = {.val = 134}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 152}, .to_sq = {.val = 169}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 152}, .to_sq = {.val = 167}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 152}, .to_sq = {.val = 137}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 152}, .to_sq = {.val = 135}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 153}, .to_sq = {.val = 170}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 153}, .to_sq = {.val = 168}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 153}, .to_sq = {.val = 138}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 153}, .to_sq = {.val = 136}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 154}, .to_sq = {.val = 171}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 154}, .to_sq = {.val = 169}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 154}, .to_sq = {.val = 139}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 154}, .to_sq = {.val = 137}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 155}, .to_sq = {.val = 170}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 155}, .to_sq = {.val = 138}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 164}, .to_sq = {.val = 181}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 164}, .to_sq = {.val = 149}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 165}, .to_sq = {.val = 182}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 165}, .to_sq = {.val = 180}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 165}, .to_sq = {.val = 150}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 165}, .to_sq = {.val = 148}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 166}, .to_sq = {.val = 183}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 166}, .to_sq = {.val = 181}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 166}, .to_sq = {.val = 151}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 166}, .to_sq = {.val = 149}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 167}, .to_sq = {.val = 184}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 167}, .to_sq = {.val = 182}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 167}, .to_sq = {.val = 152}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 167}, .to_sq = {.val = 150}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 168}, .to_sq = {.val = 185}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 168}, .to_sq = {.val = 183}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 168}, .to_sq = {.val = 153}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 168}, .to_sq = {.val = 151}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 169}, .to_sq = {.val = 186}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 169}, .to_sq = {.val = 184}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 169}, .to_sq = {.val = 154}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 169}, .to_sq = {.val = 152}}}
+    }},
+    {.len = 4, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 170}, .to_sq = {.val = 187}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 170}, .to_sq = {.val = 185}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 170}, .to_sq = {.val = 155}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 170}, .to_sq = {.val = 153}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 171}, .to_sq = {.val = 186}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 171}, .to_sq = {.val = 154}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+  {
+    {.len = 1, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 180}, .to_sq = {.val = 165}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 181}, .to_sq = {.val = 166}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 181}, .to_sq = {.val = 164}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 182}, .to_sq = {.val = 167}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 182}, .to_sq = {.val = 165}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 183}, .to_sq = {.val = 168}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 183}, .to_sq = {.val = 166}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 184}, .to_sq = {.val = 169}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 184}, .to_sq = {.val = 167}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 185}, .to_sq = {.val = 170}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 185}, .to_sq = {.val = 168}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 2, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 186}, .to_sq = {.val = 171}}},
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 186}, .to_sq = {.val = 169}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+    {.len = 1, .move_list = {
+      {.key = 0, .mv = {.typ = PAWN, .rot = NO_ROT, .from_sq = {.val = 187}, .to_sq = {.val = 170}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}},
+      {.key = 0, .mv = {.typ = EMPTY, .rot = NO_ROT, .from_sq = {.val = 0}, .to_sq = {.val = 0}}}
+    }},
+  },
+};
+
 // which color is moving next
 color_t color_to_move_of(const position_t* p) {
   if ((p->ply & 1) == 0) {
@@ -103,7 +507,7 @@ square_t fire_laser(const position_t* p, color_t c) {
 
 
 int in_bounds(int row, int col) {
-  return row >= 0 && col >= 0 && row < 8 && col < 8;
+  return (row >= 0 && col >= 0) && (row < 8 && col < 8);
 }
 
 // Generate all moves from position p.  Returns number of moves.
@@ -117,15 +521,16 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
   board_t board = p->board;
   uint64_t black_pawns = board.black_pawns;
   uint64_t white_pawns = board.white_pawns;
-  uint64_t black_objects = board.black_pawns;
-  uint64_t white_objects = board.white_pawns;
-  set_val_in_bitmap(&black_objects, board.black_monarch.sq, 1);
-  set_val_in_bitmap(&white_objects, board.white_monarch.sq, 1);
+  uint64_t black_pieces = board.black_pawns;
+  uint64_t white_pieces = board.white_pawns;
+
+  // add the monarchs to the pieces boards
+  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 1);
+  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 1);
 
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
-  uint64_t other_objects = (color_to_move == BLACK) ? white_objects : black_objects;
-  int64_t to_move = (int64_t)(color_to_move == BLACK) ? black_objects : white_objects;
-  monarch_t appropriate_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
+  uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
+  monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
 
   // directions -- > move diagonally
   ordinal_dir_t valid_moves[] = {
@@ -136,16 +541,22 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
             cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
             cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
 
-  while (to_move) {
-    int64_t lsb = (to_move & -to_move); // index of first 0
+  while (player_pieces) {
+    // printf("%d\n", color_to_move);
+    // printf("%lx\n", player_pieces);
+    // printf("%lx\n", player_pieces);
+    uint64_t lsb = (player_pieces & -player_pieces); // index of first 1
     int index = __builtin_ctzl(lsb);
-    to_move &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
+    player_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
+    // printf("%lx\n", player_pieces);
 
-    int fil = 7 - (index / 8);
-    int rnk = 7 - (index % 8);
 
+    // column-major order; this fil and rnk based on the 8x8 board
+    int fil = file_from_board_index(index);
+    int rnk = rank_from_board_index(index);
     square_t sq = square_of(fil, rnk);
-    ptype_t typ = (appropriate_monarch.sq.val == sq.val) ? MONARCH : PAWN;
+
+    ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
 
     // iterate over ordinal moves
     for (int d = 0; d < 4; d++) {
@@ -153,7 +564,11 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       square_t dest = take_ordinal_step(sq, dir);
       int d_rnk = rnk_of(dest);
       int d_fil = fil_of(dest);
-      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_objects, dest) || get_val_in_bitmap(white_objects, dest)) continue;
+
+      // check if destination square is in-bounds and open
+      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
+          get_val_in_bitmap(white_pieces, dest)) 
+          continue;
 
       VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
       tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
@@ -165,20 +580,20 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
                         get_move(sortable_move_list[move_count - 1]));
     }
     
-
     // iterate over cardinal moves (jumps)
     for (int d = 0; d < 4; d++) {
       cardinal_dir_t dir = cardinals[d];
-      square_t victim_sq =
-          take_cardinal_step(sq, dir);  // square jumping over
+      square_t victim_sq = take_cardinal_step(sq, dir);  // square jumping over
 
       if (typ != PAWN)
         continue;  // only pawns can jump for these directions
 
-      int d_rnk = rnk_of(victim_sq);
-      int d_fil = fil_of(victim_sq);
-      if (!in_bounds(d_rnk, d_fil) || (in_bounds(d_rnk, d_fil) && !get_val_in_bitmap(other_pawns, victim_sq)))
-        continue;  // there must be a pawn in next square
+      int v_rnk = rnk_of(victim_sq);
+      int v_fil = fil_of(victim_sq);
+
+       // there must be an oppponent pawn to jump over
+      if (!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq))
+        continue;
 
       square_t dest =
           take_cardinal_step(victim_sq, dir);  // jump over next square
@@ -189,11 +604,11 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
         // check if there are opponent pieces adjacent to landing square,
         // meaning jump is not allowed
-        int d_rnk = rnk_of(adjacent);
-        int d_fil = fil_of(adjacent);
+        int adj_rnk = rnk_of(adjacent);
+        int adj_fil = fil_of(adjacent);
         if (!square_eq(adjacent, victim_sq) &&
-            in_bounds(d_rnk, d_fil) &&
-            get_val_in_bitmap(other_objects, adjacent)) {
+            in_bounds(adj_rnk, adj_fil) &&
+            get_val_in_bitmap(other_pawns, adjacent)) {
           blocked_jump = true;
           break;
         }
@@ -202,9 +617,13 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
         continue;
       }
 
-      d_rnk += rnk_of(dest);
-      d_fil += fil_of(dest);
-      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_objects, dest) || get_val_in_bitmap(white_objects, dest)) continue;
+      int d_rnk = rnk_of(dest);
+      int d_fil = fil_of(dest);
+
+      // destination square must be open!
+      if (!in_bounds(d_rnk, d_fil) || 
+          get_val_in_bitmap(black_pieces, dest) || 
+          get_val_in_bitmap(white_pieces, dest)) continue;
 
       // add move to possible move list
       move_t mv = move_of(NO_ROT, sq, dest);
@@ -231,6 +650,10 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
                        move_count);
+
+  // remove the monarchs we added to the bitboards
+  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 0);
+  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 0);
   return move_count;  // actually move list stored in sortable_move_list
 }
 
@@ -414,7 +837,10 @@ void display(const position_t* p) {
   printf("info White Monarch: %s\n", buf);
   square_to_str(get_monarch(&p->board, BLACK), buf, MAX_CHARS_IN_MOVE);
   printf("info Black Monarch: %s\n", buf);
-  printf("info");
+  printf("info\n");
+  printf("original rep board:\n");
+
+  // - - -- -- - -- piece board display -- - -- -- -- - 
   for (coord_t rnk = BOARD_WIDTH - 1; rnk >= 0; --rnk) {
     printf("\ninfo %1d ", rnk);
     for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
@@ -440,6 +866,65 @@ void display(const position_t* p) {
       }
     }
   }
+  printf("\ninfo    ");
+  for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
+    printf(" %c ", 'a' + fil);
+  }
+  printf("\n");
+  printf("DoneDisplay\n");  // DO NOT DELETE THIS LINE!!! It is needed for the
+                            // autotester.
+  printf("\n");
+
+  // - - -- - -- -- - -BITBOARD DISPLAY -- - -- -- --- 
+  printf("bit board:\n");
+  uint64_t black_pawns = p->board.black_pawns;
+  uint64_t white_pawns = p->board.white_pawns;
+  uint64_t east = p->board.east;
+  uint64_t north = p->board.north;
+  monarch_t white_monarch = p->board.white_monarch;
+  monarch_t black_monarch = p->board.black_monarch;
+
+  for (coord_t rnk = BOARD_WIDTH - 1; rnk >= 0; --rnk) {
+    printf("\ninfo %1d ", rnk);
+    for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
+      uint8_t board_index = get_board_index(fil, rnk); // row major order TODO: make macro
+      square_t sq = square_of(fil, rnk);
+      piece_t piece = get_piece_at(&p->board, sq);
+
+      // monarch at this position
+      if (square_eq(square_of(fil, rnk), white_monarch.sq) || 
+          (square_eq(square_of(fil, rnk), black_monarch.sq))) {
+        monarch_t monarch_to_display = (square_eq(square_of(fil, rnk), white_monarch.sq)) ? white_monarch : black_monarch;
+        cardinal_dir_t dir = monarch_to_display.dir;
+        char direction_char =
+              dir.is_file_dir
+                  ? file_dir_to_char(dir.file_dir, piece.color == WHITE)
+                  : rank_dir_to_char(dir.rank_dir, piece.color == WHITE);
+        printf(" %c%c", direction_char, direction_char);
+      } 
+
+      // display the pawns
+      if (black_pawns & (1ull << board_index) || white_pawns & (1ull << board_index)) {
+        bool is_white = white_pawns & (1ull << board_index);
+        ordinal_dir_t dir = {
+          .file_component = {
+            .is_north = north & (1ull << board_index)
+            }, 
+          .rank_component = {
+            .is_east = east & (1ull << board_index)
+            }
+          };
+
+        // prints as a white or black pieces based on white_pawns & (1ull << board_index)
+        printf(" %c%c",
+                file_dir_to_char(dir.file_component,is_white),
+                rank_dir_to_char(dir.rank_component, is_white));
+
+      } else { // empty square
+        printf(" --");
+      }
+    }
+  }
 
   printf("\ninfo    ");
   for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
@@ -449,6 +934,8 @@ void display(const position_t* p) {
   printf("DoneDisplay\n");  // DO NOT DELETE THIS LINE!!! It is needed for the
                             // autotester.
   printf("\n");
+
+
 }
 
 // -----------------------------------------------------------------------------
