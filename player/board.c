@@ -71,6 +71,8 @@ void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
 // - -- -- -- - - --- -- -GENERAL BOARD FUNCTIONS -- -- - -- -- -- -- - --
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
+  if(!square_in_bounds(sq)) return (piece_t){.typ = INVALID};
+
   return board->pieces[square_to_index(sq)];
 }
 

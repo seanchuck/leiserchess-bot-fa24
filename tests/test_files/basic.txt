@@ -1,10 +1,10 @@
-cpus = 4
+cpus = 2
 game_rounds = 16
 title = basic
 adjudicate = 200
 verbose = true
 
-player = cbba
+player = 3b7
 invoke = ../bin/leiserchess_3b732f4be09cadeb7f04ca0b6ed03d64415f4f1c
 fis = 3 0.5
 
