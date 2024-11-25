@@ -36,42 +36,39 @@ board_t init_board() {
   return result;
 }
 
-// helpers for our board rep
-// NOTE: don't confuse gameboard (8x8) index with padded board (16x16) index
+// --- - -- - - -- -- -- --- BITBOARD HELPERS  - - -- -- - -- -- - -- -
+// Must be CONSISTENT: (0,0) is BOTTOM LEFT and (7,7) is TOP RIGHT
+
 int file_from_board_index(int index){return index / BOARD_WIDTH;}
-int rank_from_board_index(int index){return 7 - (index % BOARD_WIDTH);}
-int get_board_index(int file, int rank) {return file * BOARD_WIDTH + (7 - rank);}
+int rank_from_board_index(int index){return index % BOARD_WIDTH;}
+int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
 
 // TODO: change square to not be padded
-/*
-  Gets the value at bit <idx> in <bitmap>
-*/
+// Gets the value at bit <idx> in <bitmap>
 int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
-  int row = rnk_of(sq);
-  int col = fil_of(sq);
+  int file = fil_of(sq);
+  int rnk = rnk_of(sq);
 
+  // enables us to index in blocks of 8 bits
   uint8_t* array = (uint8_t*)&bitmap;
-  // for (int i = 0; i < 8; i++) {
-  //   printf("%d\n", array[i]);
-  // }
-  // printf("%d %d %d %d\n", row, col, array[col], (array[col] >> (8 - row - 1)));
-  return (array[col] >> (8 - row - 1)) & 1U;
+  return (array[file] >> rnk) & 1ULL;
 }
 
-/*
-  Set the value at bit <idx> in <bitmap>
-*/
+// Set the value at bit <idx> in <bitmap>
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
-  int row = rnk_of(sq);
-  int col = fil_of(sq);
+  int file = fil_of(sq);
+  int rnk = rnk_of(sq);
 
   uint8_t* array = (uint8_t*)bitmap;
   if (val == 0) {
-    array[col] &= (~(1 << (7 - row)));
+    array[file] &= ~(1ULL << rnk);
   } else {
-    array[col] |= (1 << (7 - row));
+    array[file] |= (1ULL << rnk);
   }
 }
+
+
+// - -- -- -- - - --- -- -GENERAL BOARD FUNCTIONS -- -- - -- -- -- -- - --
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
   return board->pieces[square_to_index(sq)];
@@ -81,6 +78,8 @@ bool is_null_piece(const piece_t piece) {
   return !memcmp(&NULL_PIECE, &piece, sizeof(piece_t));
 }
 
+// prints an error if the bit and piece reps for the 
+// passed in board aren't equivalent
 void equivalent(const board_t* board) {
   for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
     for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
@@ -112,6 +111,8 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
   monarch_t* monarch_to_move =
       (piece.color == BLACK) ? &(board->black_monarch) : &(board->white_monarch);
 
+  // clear both bitboards since we don't know which one a null/empty piece
+  // actually corresponds to
   if (is_null_piece(piece) || piece.typ == EMPTY) {
     set_val_in_bitmap(&(board->black_pawns), sq, 0);
     set_val_in_bitmap(&(board->white_pawns), sq, 0);
@@ -130,7 +131,7 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
     (*monarch_to_move).sq = sq;
     (*monarch_to_move).dir = piece.monarch_ori;
   }
-  equivalent(board);
+  // equivalent(board);
 }
 
 void toggle_color_to_move(board_t* board) {
