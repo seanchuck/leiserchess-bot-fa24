@@ -225,6 +225,12 @@ void step_laser(const board_t* board, laser_t* laser) {
   }
 }
 
+void super_step_laser(const board_t* board, laser_t* laser) {
+  if (laser->is_hit || square_eq(laser->sq, INVALID_SQUARE)) return;
+
+  
+}
+
 static const char* color_strs[3] = {"White", "Black"};
 const char* color_to_str(color_t c) { return color_strs[c]; }
 

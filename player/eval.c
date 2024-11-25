@@ -149,6 +149,7 @@ float mcede(position_t* p, coord_t fil, coord_t rnk) {
 void add_laser_path(position_t* p, color_t c, float* laser_map) {
   laser_t laser = get_laser_origin(&p->board, c);
   int length = 1;
+  //replace with jump laser
   while (!square_eq(laser.sq, INVALID_SQUARE) && !laser.is_hit) {
     step_laser(&p->board, &laser);
     // set laser map to min
