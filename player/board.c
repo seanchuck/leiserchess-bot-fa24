@@ -89,7 +89,7 @@ void equivalent(const board_t* board) {
         if (!(piece.color == BLACK ? get_val_in_bitmap(board->black_pawns, sq) : get_val_in_bitmap(board->white_pawns, sq)))
           printf("WRONG PAWN POSITION %d %d \n", fil, rnk);
       } else if (piece.typ == MONARCH) {
-        if (sq.val != (piece.color == BLACK ? board->black_monarch.sq.val : board->white_monarch.sq.val))
+        if (square_eq(sq, (piece.color == BLACK ? board->black_monarch.sq : board->white_monarch.sq)))
           printf("WRONG MONARCH POSITION %d %d \n", fil, rnk);
       } else if (piece.typ == EMPTY)  {
         // if (sq.val == board->black_monarch.sq.val || sq.val == board->white_monarch.sq.val || get_val_in_bitmap(board->black_pawns, sq) || get_val_in_bitmap(board->white_pawns, sq)) {
@@ -116,9 +116,9 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
   if (is_null_piece(piece) || piece.typ == EMPTY) {
     set_val_in_bitmap(&(board->black_pawns), sq, 0);
     set_val_in_bitmap(&(board->white_pawns), sq, 0);
-    if (sq.val == board->black_monarch.sq.val) {
+    if (square_eq(get_monarch(board, BLACK), sq)) {
       board->black_monarch.sq = INVALID_SQUARE;
-    } else if (sq.val == board->white_monarch.sq.val) {
+    } else if (square_eq(get_monarch(board, WHITE), sq)) {
       board->white_monarch.sq = INVALID_SQUARE;
     }
   }
@@ -235,12 +235,10 @@ color_t opp_color(color_t c) {
 }
 
 void print_board(const board_t* board_ptr) {
-  for(int i = 0; i < ARR_WIDTH; i++){
-    for(int j = 0; j < ARR_WIDTH; j++){
-      piece_t piece = get_piece_at(board_ptr, (square_t){.val = i*ARR_WIDTH+j});
-      if (piece.typ != INVALID) {
-        printf("%d ", piece.typ);
-      }
+  for(int rank = ARR_WIDTH-1; rank >= 0; rank--){
+    for(int file = 0; file < ARR_WIDTH; file++){
+      piece_t piece = get_piece_at(board_ptr, square_of(file, rank));
+      printf("%d ", piece.typ);
     }
     printf("\n");
   }
