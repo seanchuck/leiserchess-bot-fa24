@@ -9,7 +9,6 @@
 typedef int coord_t;
 
 typedef struct {
-  // int val;
   coord_t rank;
   coord_t file;
 } square_t;
