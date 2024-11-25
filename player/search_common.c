@@ -409,7 +409,7 @@ static int get_sortable_move_list(searchNode* node, sortable_move_t* move_list,
     } else {
       rot_t ro = mv.rot;
       square_t ts = mv.to_sq;
-      rotate_piece(&node->position.board, &piece, mv.from_sq, ro);
+      rotate_piece(&piece, ro);
       int ot = typ == PAWN ? ordinal_dir_to_index(piece.pawn_ori)
                            : cardinal_dir_to_index(piece.monarch_ori);
 

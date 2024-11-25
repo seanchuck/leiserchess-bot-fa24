@@ -45,7 +45,7 @@ static void update_best_move_history(position_t* p, int index_of_best,
     square_t ts = mv.to_sq;
     piece_t piece = get_piece_at(&p->board, fs);
     ptype_t pce = piece.typ;
-    rotate_piece(&p->board, &piece, fs, ro);
+    rotate_piece(&piece, ro);
     int ot = pce == PAWN ? ordinal_dir_to_index(piece.pawn_ori)
                          : cardinal_dir_to_index(piece.monarch_ori);
     int s = best_move_history[BMH(color_to_move, pce, ts, ot)];

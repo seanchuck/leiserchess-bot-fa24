@@ -5,8 +5,12 @@
 
 // The current representation of a square is just the index into the padded
 // board representation
+
+typedef int coord_t;
+
 typedef struct {
-  int val;
+  coord_t rank;
+  coord_t file;
 } square_t;
 
 typedef struct {
@@ -14,11 +18,10 @@ typedef struct {
   int col;
 } bit_t;
 
-typedef int coord_t;
-
 // square_t may represent an invalid board coordinate. For example, if a
 // function that finds the position of a monarch finds that there is no monarch
-#define INVALID_SQUARE ((square_t){.val = 0})
+// #define INVALID_SQUARE ((square_t){.val = 0})
+#define INVALID_SQUARE ((square_t){.file = -1, .rank = -1})
 
 // Directions on the board are represented as a composition of directions that
 // run along files (called NORTH and SOUTH) and directions that run along ranks
@@ -64,6 +67,7 @@ int square_to_index(square_t sq);
 square_t get_midpoint(square_t a, square_t b);
 void check_square(square_t sq);
 void check_valid_square(square_t sq);
+bool square_in_bounds(square_t sq);
 
 cardinal_dir_t cardinal_of_file_dir(file_dir_t dir);
 cardinal_dir_t cardinal_of_rank_dir(rank_dir_t dir);

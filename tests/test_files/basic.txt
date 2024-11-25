@@ -1,14 +1,14 @@
-cpus = 8
-game_rounds = 15
+cpus = 2
+game_rounds = 16
 title = basic
 adjudicate = 200
 verbose = true
 
-player = basic_bot
-invoke = ../bin/leiserchess
+player = 3b7
+invoke = ../bin/leiserchess_3b732f4be09cadeb7f04ca0b6ed03d64415f4f1c
 fis = 3 0.5
 
-player = nutcracker
-invoke = ../bin/leiserchess_referee
+player = filerank
+invoke = ../player/leiserchess
 fis = 3 0.5
 

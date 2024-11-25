@@ -4,7 +4,7 @@
 
 // The board is centered in a ARR_WIDTH x ARR_WIDTH array, with the
 // (ample) excess height and width being used for sentinels.
-#define ARR_WIDTH 16
+#define ARR_WIDTH 8
 #define ARR_SIZE (ARR_WIDTH * ARR_WIDTH)
 
 // Board is BOARD_WIDTH x BOARD_WIDTH
@@ -100,7 +100,7 @@ void equivalent(const board_t* board);
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val);
 int get_val_in_bitmap(uint64_t bitmap, square_t sq);
 
-void rotate_piece(board_t* board, piece_t* p, square_t sq, rot_t rot);
+void rotate_piece(piece_t* p, rot_t rot);
 
 laser_t get_laser_origin(const board_t* board, color_t c);
 void step_laser(const board_t* board, laser_t* laser);
