@@ -542,14 +542,9 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
             cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
 
   while (player_pieces) {
-    // printf("%d\n", color_to_move);
-    // printf("%lx\n", player_pieces);
-    // printf("%lx\n", player_pieces);
     uint64_t lsb = (player_pieces & -player_pieces); // index of first 1
     int index = __builtin_ctzl(lsb);
     player_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
-    // printf("%lx\n", player_pieces);
-
 
     // column-major order; this fil and rnk based on the 8x8 board
     int fil = file_from_board_index(index);
@@ -557,7 +552,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     square_t sq = square_of(fil, rnk);
 
     ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
-
+    
     // iterate over ordinal moves
     for (int d = 0; d < 4; d++) {
       ordinal_dir_t dir = valid_moves[d];
@@ -566,6 +561,9 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int d_fil = fil_of(dest);
 
       // check if destination square is in-bounds and open
+      // if ((!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
+      //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 1 \n");
+
       if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
           get_val_in_bitmap(white_pieces, dest)) 
           continue;
@@ -592,6 +590,13 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int v_fil = fil_of(victim_sq);
 
        // there must be an oppponent pawn to jump over
+      // if ((!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq)) != (get_piece_at(&p->board, victim_sq).typ != PAWN ||
+      //         get_piece_at(&p->board, victim_sq).color == color_to_move)) {
+      //   printf("WARNING 2, %d %d %d %d %d %lu\n", v_rnk, v_fil, get_val_in_bitmap(other_pawns, victim_sq), get_piece_at(&p->board, victim_sq).typ, get_piece_at(&p->board, victim_sq).color, other_pawns);
+      //   printf("check: \n");
+      //   equivalent(&p->board);
+      // }
+
       if (!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq))
         continue;
 
@@ -621,6 +626,10 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int d_fil = fil_of(dest);
 
       // destination square must be open!
+      // if ((!in_bounds(d_rnk, d_fil) || 
+      //     get_val_in_bitmap(black_pieces, dest) || 
+      //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 3\n");
+
       if (!in_bounds(d_rnk, d_fil) || 
           get_val_in_bitmap(black_pieces, dest) || 
           get_val_in_bitmap(white_pieces, dest)) continue;
@@ -651,9 +660,6 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
                        move_count);
 
-  // remove the monarchs we added to the bitboards
-  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 0);
-  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 0);
   return move_count;  // actually move list stored in sortable_move_list
 }
 
@@ -683,6 +689,7 @@ void update_victim(position_t* p, square_t sq) {
 
   piece_t piece = get_piece_at(&p->board, sq);
   // remove victim
+  // printf("Kill victim\n");
   p->victims.removed[p->victims.count++] = piece;
   set_piece_at(&p->board, sq, NULL_PIECE);
 
@@ -719,6 +726,7 @@ void move_piece(position_t* old, position_t* out, move_t mv) {
   piece_t from_piece = get_piece_at(&out->board, from_sq);
 
   if (!square_eq(to_sq, from_sq)) {  // move, not rotation
+    // printf("simple move, %d\n", from_piece.typ);
     set_piece_at(&out->board, from_sq, NULL_PIECE);
     set_piece_at(&out->board, to_sq, from_piece);
 

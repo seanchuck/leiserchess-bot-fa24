@@ -2,6 +2,7 @@
 
 #include "tbassert.h"
 #include "util.h"
+#include <string.h>
 #include "zob.h"
 
 board_t init_board() {
@@ -50,6 +51,10 @@ int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
   int col = fil_of(sq);
 
   uint8_t* array = (uint8_t*)&bitmap;
+  // for (int i = 0; i < 8; i++) {
+  //   printf("%d\n", array[i]);
+  // }
+  // printf("%d %d %d %d\n", row, col, array[col], (array[col] >> (8 - row - 1)));
   return (array[col] >> (8 - row - 1)) & 1U;
 }
 
@@ -61,14 +66,39 @@ void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
   int col = fil_of(sq);
 
   uint8_t* array = (uint8_t*)bitmap;
-  if (val == 0)
-    array[col] &= ~(1 << (7 - row));
-  else
+  if (val == 0) {
+    array[col] &= (~(1 << (7 - row)));
+  } else {
     array[col] |= (1 << (7 - row));
+  }
 }
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
   return board->pieces[square_to_index(sq)];
+}
+
+bool is_null_piece(const piece_t piece) {
+  return !memcmp(&NULL_PIECE, &piece, sizeof(piece_t));
+}
+
+void equivalent(const board_t* board) {
+  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
+    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+      square_t sq = square_of(fil, rnk);
+      piece_t piece = get_piece_at(board, sq);
+      if (piece.typ == PAWN) {
+        if (!(piece.color == BLACK ? get_val_in_bitmap(board->black_pawns, sq) : get_val_in_bitmap(board->white_pawns, sq)))
+          printf("WRONG PAWN POSITION %d %d \n", fil, rnk);
+      } else if (piece.typ == MONARCH) {
+        if (sq.val != (piece.color == BLACK ? board->black_monarch.sq.val : board->white_monarch.sq.val))
+          printf("WRONG MONARCH POSITION %d %d \n", fil, rnk);
+      } else if (piece.typ == EMPTY)  {
+        // if (sq.val == board->black_monarch.sq.val || sq.val == board->white_monarch.sq.val || get_val_in_bitmap(board->black_pawns, sq) || get_val_in_bitmap(board->white_pawns, sq)) {
+          // printf("INVALID EMPTY \n");
+        // }
+      }
+    }
+  }
 }
 
 void set_piece_at(board_t* board, square_t sq, piece_t piece) {
@@ -77,24 +107,30 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
       toggle_piece(board->zob_key, sq, get_piece_at(board, sq)), sq, piece);
   board->pieces[square_to_index(sq)] = piece;
 
-  // outside of center 8x8 has no effect on our rep
-  if (piece.typ == INVALID) return;
-
   uint64_t* board_to_move =
       (piece.color == BLACK) ? &(board->black_pawns) : &(board->white_pawns);
   monarch_t* monarch_to_move =
       (piece.color == BLACK) ? &(board->black_monarch) : &(board->white_monarch);
 
-  if (piece.typ == EMPTY) {
-    set_val_in_bitmap(board_to_move, sq, 0);
-  } else if (piece.typ == PAWN) {
+  if (is_null_piece(piece) || piece.typ == EMPTY) {
+    set_val_in_bitmap(&(board->black_pawns), sq, 0);
+    set_val_in_bitmap(&(board->white_pawns), sq, 0);
+    if (sq.val == board->black_monarch.sq.val) {
+      board->black_monarch.sq = INVALID_SQUARE;
+    } else if (sq.val == board->white_monarch.sq.val) {
+      board->white_monarch.sq = INVALID_SQUARE;
+    }
+  }
+
+  if (piece.typ == PAWN) {
     set_val_in_bitmap(board_to_move, sq, 1);
-    set_val_in_bitmap(&board->north, sq, piece.pawn_ori.file_component.is_north);
-    set_val_in_bitmap(&board->east, sq, piece.pawn_ori.rank_component.is_east);
+    set_val_in_bitmap(&board->north, sq, (piece.pawn_ori.file_component.is_north) ? 1 : 0);
+    set_val_in_bitmap(&board->east, sq, (piece.pawn_ori.rank_component.is_east) ? 1 : 0);
   } else if (piece.typ == MONARCH) {
     (*monarch_to_move).sq = sq;
     (*monarch_to_move).dir = piece.monarch_ori;
   }
+  equivalent(board);
 }
 
 void toggle_color_to_move(board_t* board) {
@@ -135,8 +171,8 @@ square_t get_monarch(const board_t* board, color_t c) {
 void rotate_piece(board_t* board, piece_t* p, square_t sq, rot_t rot) {
   if (p->typ == PAWN) {
     p->pawn_ori = rotate_ordinal(p->pawn_ori, rot);
-    set_val_in_bitmap(&board->north, sq, p->pawn_ori.file_component.is_north);
-    set_val_in_bitmap(&board->east, sq, p->pawn_ori.rank_component.is_east);
+    set_val_in_bitmap(&board->north, sq, (p->pawn_ori.file_component.is_north) ? 1 : 0);
+    set_val_in_bitmap(&board->east, sq, (p->pawn_ori.rank_component.is_east) ? 1 : 0);
   } else {
     p->monarch_ori = rotate_cardinal(p->monarch_ori, rot);
     if (p->color == WHITE) {
@@ -204,11 +240,13 @@ color_t opp_color(color_t c) {
   }
 }
 
-void print_board(board_t* board_ptr) {
+void print_board(const board_t* board_ptr) {
   for(int i = 0; i < ARR_WIDTH; i++){
     for(int j = 0; j < ARR_WIDTH; j++){
       piece_t piece = get_piece_at(board_ptr, (square_t){.val = i*ARR_WIDTH+j});
-      printf("%d ", piece.typ);
+      if (piece.typ != INVALID) {
+        printf("%d ", piece.typ);
+      }
     }
     printf("\n");
   }

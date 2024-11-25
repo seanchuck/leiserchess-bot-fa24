@@ -432,7 +432,6 @@ int fen_to_pos(position_t* p, const char* fen) {
       break;
   }
   p->last_move = move_of(lm_rot, lm_from_sq, lm_to_sq);
-
   return 0;  // everything is okay
 }
 

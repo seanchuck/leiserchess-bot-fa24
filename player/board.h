@@ -95,6 +95,8 @@ void toggle_color_to_move(board_t* board);
 void check_board_zob(const board_t* board);
 square_t get_monarch(const board_t* board, color_t c);
 
+void equivalent(const board_t* board);
+
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val);
 int get_val_in_bitmap(uint64_t bitmap, square_t sq);
 
@@ -106,4 +108,4 @@ void step_laser(const board_t* board, laser_t* laser);
 const char* color_to_str(color_t c);
 color_t opp_color(color_t c);
 
-void print_board(board_t* board_ptr);
+void print_board(const board_t* board_ptr);
