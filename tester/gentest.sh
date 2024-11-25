@@ -37,7 +37,7 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 
 # Generate the configuration content
 cat << EOF > "$output_file"
-cpus = 1
+cpus = 8
 game_rounds = $game_rounds
 title = basic
 adjudicate = 200
