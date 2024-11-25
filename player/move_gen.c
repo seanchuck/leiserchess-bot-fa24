@@ -101,11 +101,6 @@ square_t fire_laser(const position_t* p, color_t c) {
   return laser.sq;
 }
 
-
-int in_bounds(int row, int col) {
-  return (row >= 0 && col >= 0) && (row < 8 && col < 8);
-}
-
 // Generate all moves from position p.  Returns number of moves.
 //
 // https://www.chessprogramming.org/Move_Generation
@@ -153,14 +148,12 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     for (int d = 0; d < 4; d++) {
       ordinal_dir_t dir = valid_moves[d];
       square_t dest = take_ordinal_step(sq, dir);
-      int d_rnk = rnk_of(dest);
-      int d_fil = fil_of(dest);
 
       // check if destination square is in-bounds and open
       // if ((!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
       //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 1 \n");
 
-      if (!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
+      if (!square_in_bounds(dest) || get_val_in_bitmap(black_pieces, dest) || 
           get_val_in_bitmap(white_pieces, dest)) 
           continue;
 
@@ -182,9 +175,6 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       if (typ != PAWN)
         continue;  // only pawns can jump for these directions
 
-      int v_rnk = rnk_of(victim_sq);
-      int v_fil = fil_of(victim_sq);
-
        // there must be an oppponent pawn to jump over
       // if ((!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq)) != (get_piece_at(&p->board, victim_sq).typ != PAWN ||
       //         get_piece_at(&p->board, victim_sq).color == color_to_move)) {
@@ -193,7 +183,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       //   equivalent(&p->board);
       // }
 
-      if (!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq))
+      if (!square_in_bounds(victim_sq) || !get_val_in_bitmap(other_pawns, victim_sq))
         continue;
 
       square_t dest =
@@ -205,10 +195,8 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
         // check if there are opponent pieces adjacent to landing square,
         // meaning jump is not allowed
-        int adj_rnk = rnk_of(adjacent);
-        int adj_fil = fil_of(adjacent);
         if (!square_eq(adjacent, victim_sq) &&
-            in_bounds(adj_rnk, adj_fil) &&
+            square_in_bounds(adjacent) &&
             get_val_in_bitmap(other_pawns, adjacent)) {
           blocked_jump = true;
           break;
@@ -218,15 +206,12 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
         continue;
       }
 
-      int d_rnk = rnk_of(dest);
-      int d_fil = fil_of(dest);
-
       // destination square must be open!
       // if ((!in_bounds(d_rnk, d_fil) || 
       //     get_val_in_bitmap(black_pieces, dest) || 
       //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 3\n");
 
-      if (!in_bounds(d_rnk, d_fil) || 
+      if (!square_in_bounds(dest) || 
           get_val_in_bitmap(black_pieces, dest) || 
           get_val_in_bitmap(white_pieces, dest)) continue;
 
