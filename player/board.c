@@ -27,11 +27,12 @@ board_t init_board() {
   return result;
 }
 
-// helpers for our board rep
-// NOTE: don't confuse gameboard (8x8) index with padded board (16x16) index
+// --- - -- - - -- -- -- --- BITBOARD HELPERS  - - -- -- - -- -- - -- -
+// Must be CONSISTENT: (0,0) is BOTTOM LEFT and (7,7) is TOP RIGHT
+
 int file_from_board_index(int index){return index / BOARD_WIDTH;}
-int rank_from_board_index(int index){return 7 - (index % BOARD_WIDTH);}
-int get_board_index(int file, int rank) {return file * BOARD_WIDTH + (7 - rank);}
+int rank_from_board_index(int index){return index % BOARD_WIDTH;}
+int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
 
 // TODO: change square to not be padded
 /*
@@ -45,30 +46,32 @@ bool in_range(square_t sq) {
 }
 
 int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
-  int row = rnk_of(sq);
-  int col = fil_of(sq);
+  int file = fil_of(sq);
+  int rnk = rnk_of(sq);
 
+  // enables us to index in blocks of 8 bits
   uint8_t* array = (uint8_t*)&bitmap;
   return (array[col] >> (8 - row - 1)) & 1U;
 }
 
-/*
-  Set the value at bit <idx> in <bitmap>
-*/
+// Set the value at bit <idx> in <bitmap>
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
-  int row = rnk_of(sq);
-  int col = fil_of(sq);
+  int file = fil_of(sq);
+  int rnk = rnk_of(sq);
 
   if (!in_range(sq))
     return;
 
   uint8_t* array = (uint8_t*)bitmap;
   if (val == 0) {
-    array[col] &= (~(1 << (7 - row)));
+    array[file] &= ~(1ULL << rnk);
   } else {
-    array[col] |= (1 << (7 - row));
+    array[file] |= (1ULL << rnk);
   }
 }
+
+
+// - -- -- -- - - --- -- -GENERAL BOARD FUNCTIONS -- -- - -- -- -- -- - --
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
   if (!in_range(sq))
