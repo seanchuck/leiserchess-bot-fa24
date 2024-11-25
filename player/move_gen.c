@@ -739,7 +739,7 @@ void move_piece(position_t* old, position_t* out, move_t mv) {
     }
   } else {  // rotation
     // remove from_piece from from_sq in hash
-    rotate_piece(&out->board, &from_piece, from_sq, rot);  // rotate from_piece
+    rotate_piece(&from_piece, rot);  // rotate from_piece
     set_piece_at(&out->board, from_sq,
                  from_piece);  // place rotated piece on board
   }

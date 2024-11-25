@@ -169,18 +169,11 @@ square_t get_monarch(const board_t* board, color_t c) {
   return (c == WHITE) ? board->white_monarch.sq : board->black_monarch.sq;
 }
 
-void rotate_piece(board_t* board, piece_t* p, square_t sq, rot_t rot) {
+void rotate_piece(piece_t* p, rot_t rot) {
   if (p->typ == PAWN) {
     p->pawn_ori = rotate_ordinal(p->pawn_ori, rot);
-    set_val_in_bitmap(&board->north, sq, (p->pawn_ori.file_component.is_north) ? 1 : 0);
-    set_val_in_bitmap(&board->east, sq, (p->pawn_ori.rank_component.is_east) ? 1 : 0);
   } else {
     p->monarch_ori = rotate_cardinal(p->monarch_ori, rot);
-    if (p->color == WHITE) {
-      board->white_monarch.dir = p->monarch_ori;
-    } else {
-      board->black_monarch.dir = p->monarch_ori;
-    }
   }
 }
 

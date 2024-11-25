@@ -100,7 +100,7 @@ void equivalent(const board_t* board);
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val);
 int get_val_in_bitmap(uint64_t bitmap, square_t sq);
 
-void rotate_piece(board_t* board, piece_t* p, square_t sq, rot_t rot);
+void rotate_piece(piece_t* p, rot_t rot);
 
 laser_t get_laser_origin(const board_t* board, color_t c);
 void step_laser(const board_t* board, laser_t* laser);
