@@ -590,13 +590,6 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int v_fil = fil_of(victim_sq);
 
        // there must be an oppponent pawn to jump over
-      // if ((!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq)) != (get_piece_at(&p->board, victim_sq).typ != PAWN ||
-      //         get_piece_at(&p->board, victim_sq).color == color_to_move)) {
-      //   printf("WARNING 2, %d %d %d %d %d %lu\n", v_rnk, v_fil, get_val_in_bitmap(other_pawns, victim_sq), get_piece_at(&p->board, victim_sq).typ, get_piece_at(&p->board, victim_sq).color, other_pawns);
-      //   printf("check: \n");
-      //   equivalent(&p->board);
-      // }
-
       if (!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq))
         continue;
 
@@ -626,10 +619,6 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int d_fil = fil_of(dest);
 
       // destination square must be open!
-      // if ((!in_bounds(d_rnk, d_fil) || 
-      //     get_val_in_bitmap(black_pieces, dest) || 
-      //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 3\n");
-
       if (!in_bounds(d_rnk, d_fil) || 
           get_val_in_bitmap(black_pieces, dest) || 
           get_val_in_bitmap(white_pieces, dest)) continue;
@@ -659,7 +648,6 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
                        move_count);
-
   return move_count;  // actually move list stored in sortable_move_list
 }
 
@@ -739,7 +727,7 @@ void move_piece(position_t* old, position_t* out, move_t mv) {
     }
   } else {  // rotation
     // remove from_piece from from_sq in hash
-    rotate_piece(&out->board, &from_piece, from_sq, rot);  // rotate from_piece
+    rotate_piece(&from_piece, rot);  // rotate from_piece
     set_piece_at(&out->board, from_sq,
                  from_piece);  // place rotated piece on board
   }
