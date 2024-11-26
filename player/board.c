@@ -35,23 +35,14 @@ int rank_from_board_index(int index){return index % BOARD_WIDTH;}
 int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
 
 // TODO: change square to not be padded
-/*
-  Gets the value at bit <idx> in <bitmap>
-*/
-
-bool in_range(square_t sq) {
-  coord_t row = rnk_of(sq);
-  coord_t col = fil_of(sq);
-  return (row >= 0 && col >= 0) && (row < 8 && col < 8);
-}
-
+// Gets the value at bit <idx> in <bitmap>
 int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
   int file = fil_of(sq);
   int rnk = rnk_of(sq);
 
   // enables us to index in blocks of 8 bits
   uint8_t* array = (uint8_t*)&bitmap;
-  return (array[col] >> (8 - row - 1)) & 1U;
+  return (array[file] >> rnk) & 1ULL;
 }
 
 // Set the value at bit <idx> in <bitmap>
@@ -59,15 +50,18 @@ void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
   int file = fil_of(sq);
   int rnk = rnk_of(sq);
 
-  if (!in_range(sq))
-    return;
-
   uint8_t* array = (uint8_t*)bitmap;
   if (val == 0) {
     array[file] &= ~(1ULL << rnk);
   } else {
     array[file] |= (1ULL << rnk);
   }
+}
+
+bool in_range(square_t sq) {
+  coord_t rnk = rnk_of(sq);
+  coord_t file = fil_of(sq);
+  return (rnk >= 0 && file >= 0) && (rnk < 8 && file < 8);
 }
 
 
