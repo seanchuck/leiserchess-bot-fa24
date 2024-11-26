@@ -1,6 +1,7 @@
 BOARD_WIDTH = 8
 
-DIRS = ("N", "E", "S", "W")
+# DIRS = ("N", "E", "S", "W")
+DIRS = ("W", "E")
 
 def get_laser_bitboards(row, col):
   output = []
@@ -36,7 +37,7 @@ if __name__ == "__main__":
         for c in range(BOARD_WIDTH):
             move_list = "    { "
             for bitboard in get_laser_bitboards(r,c):
-              move_list += f"{bitboard}, "
+              move_list += f"{bitboard}ULL, "
             move_list += "},"
             print(move_list)
         print("  },")

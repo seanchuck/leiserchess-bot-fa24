@@ -29,6 +29,10 @@ coord_t rnk_of(square_t sq) {
 
 bool square_eq(square_t a, square_t b) { return a.rank == b.rank && a.file == b.file; }
 
+square_t tr_square(square_t sq) {
+  return (square_t){.file = sq.rank, .rank = sq.file};
+}
+
 // converts a square to string notation, returns number of characters printed
 int square_to_str(square_t sq, char* buf, size_t bufsize) {
   return snprintf(buf, bufsize, "%c%d", 'a' + fil_of(sq), rnk_of(sq));
