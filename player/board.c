@@ -11,6 +11,8 @@ board_t init_board() {
       .zob_key = 0,
       .black_pawns = 0,  // locations of tangerine pieces on the gameboard
       .white_pawns = 0,  // locations of lavender pieces on the gameboard
+      .tr_black_pawns = 0, 
+      .tr_white_pawns = 0,  
       .north = 0,        // 1 for north
       .east = 0,         // 1 for east
 
