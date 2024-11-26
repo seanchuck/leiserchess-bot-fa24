@@ -29,10 +29,6 @@ coord_t rnk_of(square_t sq) {
 
 bool square_eq(square_t a, square_t b) { return a.rank == b.rank && a.file == b.file; }
 
-square_t tr_square(square_t sq) {
-  return (square_t){.file = sq.rank, .rank = sq.file};
-}
-
 // converts a square to string notation, returns number of characters printed
 int square_to_str(square_t sq, char* buf, size_t bufsize) {
   return snprintf(buf, bufsize, "%c%d", 'a' + fil_of(sq), rnk_of(sq));
@@ -95,6 +91,7 @@ cardinal_dir_t rotate_cardinal(cardinal_dir_t dir, rot_t rot) {
   return dir;
 }
 
+// NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3
 int cardinal_dir_to_index(cardinal_dir_t dir) {
   if (dir.is_file_dir) {
     return dir.file_dir.is_north ? 0 : 2;

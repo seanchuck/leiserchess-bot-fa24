@@ -67,8 +67,6 @@ typedef struct {
   //  MSB is (7, 7), which is top left corner
   uint64_t white_pawns;  // locations of white (tangerine) pieces on the gameboard
   uint64_t black_pawns;  // locations of black (lavender) pieces on the gameboard
-  uint64_t tr_white_pawns;  // transpose
-  uint64_t tr_black_pawns;  // transpose
   uint64_t north;   // 1 for north
   uint64_t east;    // 1 for east
 

@@ -11,8 +11,6 @@ board_t init_board() {
       .zob_key = 0,
       .black_pawns = 0,  // locations of tangerine pieces on the gameboard
       .white_pawns = 0,  // locations of lavender pieces on the gameboard
-      .tr_black_pawns = 0, 
-      .tr_white_pawns = 0,  
       .north = 0,        // 1 for north
       .east = 0,         // 1 for east
 
@@ -112,8 +110,6 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
 
   uint64_t* board_to_move =
       (piece.color == BLACK) ? &(board->black_pawns) : &(board->white_pawns);
-  uint64_t* tr_board_to_move =
-      (piece.color == BLACK) ? &(board->tr_black_pawns) : &(board->tr_white_pawns);
 
   monarch_t* monarch_to_move =
       (piece.color == BLACK) ? &(board->black_monarch) : &(board->white_monarch);
@@ -124,9 +120,6 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
     set_val_in_bitmap(&(board->black_pawns), sq, 0);
     set_val_in_bitmap(&(board->white_pawns), sq, 0);
 
-    set_val_in_bitmap(&(board->tr_black_pawns), tr_square(sq), 0);
-    set_val_in_bitmap(&(board->tr_white_pawns), tr_square(sq), 0);
-
     if (square_eq(get_monarch(board, BLACK), sq)) {
       board->black_monarch.sq = INVALID_SQUARE;
     } else if (square_eq(get_monarch(board, WHITE), sq)) {
@@ -136,7 +129,6 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
 
   if (piece.typ == PAWN) {
     set_val_in_bitmap(board_to_move, sq, 1);
-    set_val_in_bitmap(tr_board_to_move, tr_square(sq), 1);
 
     set_val_in_bitmap(&board->north, sq, (piece.pawn_ori.file_component.is_north) ? 1 : 0);
     set_val_in_bitmap(&board->east, sq, (piece.pawn_ori.rank_component.is_east) ? 1 : 0);
@@ -236,122 +228,102 @@ void step_laser(const board_t* board, laser_t* laser) {
   }
 }
 
-// WEST, EAST (also NORTH, SOUTH)
-// we can use the same board for west and north because 
-// we store the bitboard and its transpose
-// we can use the transpose for north and south lasers
-uint64_t laser_paths[8][8][2] = {
+// Precomputed bitboards as ULLs, calculated with laser_precomp.py
+// row-major order
+// order in each square is NORTH, EAST, SOUTH, WEST
+uint64_t laser_paths[8][8][4] = {
   {
-    { 0ULL, 9151314442816847872ULL, },
-    { 9223372036854775808ULL, 4539628424389459968ULL, },
-    { 13835058055282163712ULL, 2233785415175766016ULL, },
-    { 16140901064495857664ULL, 1080863910568919040ULL, },
-    { 17293822569102704640ULL, 504403158265495552ULL, },
-    { 17870283321406128128ULL, 216172782113783808ULL, },
-    { 18158513697557839872ULL, 72057594037927936ULL, },
-    { 18302628885633695744ULL, 0ULL, },
+    { 0ULL, 9151314442816847872ULL, 36170086419038336ULL, 0ULL, },
+    { 0ULL, 4539628424389459968ULL, 18085043209519168ULL, 9223372036854775808ULL, },
+    { 0ULL, 2233785415175766016ULL, 9042521604759584ULL, 13835058055282163712ULL, },
+    { 0ULL, 1080863910568919040ULL, 4521260802379792ULL, 16140901064495857664ULL, },
+    { 0ULL, 504403158265495552ULL, 2260630401189896ULL, 17293822569102704640ULL, },
+    { 0ULL, 216172782113783808ULL, 1130315200594948ULL, 17870283321406128128ULL, },
+    { 0ULL, 72057594037927936ULL, 565157600297474ULL, 18158513697557839872ULL, },
+    { 0ULL, 0ULL, 282578800148737ULL, 18302628885633695744ULL, },
   },
   {
-    { 0ULL, 35747322042253312ULL, },
-    { 36028797018963968ULL, 17732923532771328ULL, },
-    { 54043195528445952ULL, 8725724278030336ULL, },
-    { 63050394783186944ULL, 4222124650659840ULL, },
-    { 67553994410557440ULL, 1970324836974592ULL, },
-    { 69805794224242688ULL, 844424930131968ULL, },
-    { 70931694131085312ULL, 281474976710656ULL, },
-    { 71494644084506624ULL, 0ULL, },
+    { 9223372036854775808ULL, 35747322042253312ULL, 141289400074368ULL, 0ULL, },
+    { 4611686018427387904ULL, 17732923532771328ULL, 70644700037184ULL, 36028797018963968ULL, },
+    { 2305843009213693952ULL, 8725724278030336ULL, 35322350018592ULL, 54043195528445952ULL, },
+    { 1152921504606846976ULL, 4222124650659840ULL, 17661175009296ULL, 63050394783186944ULL, },
+    { 576460752303423488ULL, 1970324836974592ULL, 8830587504648ULL, 67553994410557440ULL, },
+    { 288230376151711744ULL, 844424930131968ULL, 4415293752324ULL, 69805794224242688ULL, },
+    { 144115188075855872ULL, 281474976710656ULL, 2207646876162ULL, 70931694131085312ULL, },
+    { 72057594037927936ULL, 0ULL, 1103823438081ULL, 71494644084506624ULL, },
   },
   {
-    { 0ULL, 139637976727552ULL, },
-    { 140737488355328ULL, 69269232549888ULL, },
-    { 211106232532992ULL, 34084860461056ULL, },
-    { 246290604621824ULL, 16492674416640ULL, },
-    { 263882790666240ULL, 7696581394432ULL, },
-    { 272678883688448ULL, 3298534883328ULL, },
-    { 277076930199552ULL, 1099511627776ULL, },
-    { 279275953455104ULL, 0ULL, },
+    { 9259400833873739776ULL, 139637976727552ULL, 551911719040ULL, 0ULL, },
+    { 4629700416936869888ULL, 69269232549888ULL, 275955859520ULL, 140737488355328ULL, },
+    { 2314850208468434944ULL, 34084860461056ULL, 137977929760ULL, 211106232532992ULL, },
+    { 1157425104234217472ULL, 16492674416640ULL, 68988964880ULL, 246290604621824ULL, },
+    { 578712552117108736ULL, 7696581394432ULL, 34494482440ULL, 263882790666240ULL, },
+    { 289356276058554368ULL, 3298534883328ULL, 17247241220ULL, 272678883688448ULL, },
+    { 144678138029277184ULL, 1099511627776ULL, 8623620610ULL, 277076930199552ULL, },
+    { 72339069014638592ULL, 0ULL, 4311810305ULL, 279275953455104ULL, },
   },
   {
-    { 0ULL, 545460846592ULL, },
-    { 549755813888ULL, 270582939648ULL, },
-    { 824633720832ULL, 133143986176ULL, },
-    { 962072674304ULL, 64424509440ULL, },
-    { 1030792151040ULL, 30064771072ULL, },
-    { 1065151889408ULL, 12884901888ULL, },
-    { 1082331758592ULL, 4294967296ULL, },
-    { 1090921693184ULL, 0ULL, },
+    { 9259541571362095104ULL, 545460846592ULL, 2155905152ULL, 0ULL, },
+    { 4629770785681047552ULL, 270582939648ULL, 1077952576ULL, 549755813888ULL, },
+    { 2314885392840523776ULL, 133143986176ULL, 538976288ULL, 824633720832ULL, },
+    { 1157442696420261888ULL, 64424509440ULL, 269488144ULL, 962072674304ULL, },
+    { 578721348210130944ULL, 30064771072ULL, 134744072ULL, 1030792151040ULL, },
+    { 289360674105065472ULL, 12884901888ULL, 67372036ULL, 1065151889408ULL, },
+    { 144680337052532736ULL, 4294967296ULL, 33686018ULL, 1082331758592ULL, },
+    { 72340168526266368ULL, 0ULL, 16843009ULL, 1090921693184ULL, },
   },
   {
-    { 0ULL, 2130706432ULL, },
-    { 2147483648ULL, 1056964608ULL, },
-    { 3221225472ULL, 520093696ULL, },
-    { 3758096384ULL, 251658240ULL, },
-    { 4026531840ULL, 117440512ULL, },
-    { 4160749568ULL, 50331648ULL, },
-    { 4227858432ULL, 16777216ULL, },
-    { 4261412864ULL, 0ULL, },
+    { 9259542121117908992ULL, 2130706432ULL, 8421504ULL, 0ULL, },
+    { 4629771060558954496ULL, 1056964608ULL, 4210752ULL, 2147483648ULL, },
+    { 2314885530279477248ULL, 520093696ULL, 2105376ULL, 3221225472ULL, },
+    { 1157442765139738624ULL, 251658240ULL, 1052688ULL, 3758096384ULL, },
+    { 578721382569869312ULL, 117440512ULL, 526344ULL, 4026531840ULL, },
+    { 289360691284934656ULL, 50331648ULL, 263172ULL, 4160749568ULL, },
+    { 144680345642467328ULL, 16777216ULL, 131586ULL, 4227858432ULL, },
+    { 72340172821233664ULL, 0ULL, 65793ULL, 4261412864ULL, },
   },
   {
-    { 0ULL, 8323072ULL, },
-    { 8388608ULL, 4128768ULL, },
-    { 12582912ULL, 2031616ULL, },
-    { 14680064ULL, 983040ULL, },
-    { 15728640ULL, 458752ULL, },
-    { 16252928ULL, 196608ULL, },
-    { 16515072ULL, 65536ULL, },
-    { 16646144ULL, 0ULL, },
+    { 9259542123265392640ULL, 8323072ULL, 32896ULL, 0ULL, },
+    { 4629771061632696320ULL, 4128768ULL, 16448ULL, 8388608ULL, },
+    { 2314885530816348160ULL, 2031616ULL, 8224ULL, 12582912ULL, },
+    { 1157442765408174080ULL, 983040ULL, 4112ULL, 14680064ULL, },
+    { 578721382704087040ULL, 458752ULL, 2056ULL, 15728640ULL, },
+    { 289360691352043520ULL, 196608ULL, 1028ULL, 16252928ULL, },
+    { 144680345676021760ULL, 65536ULL, 514ULL, 16515072ULL, },
+    { 72340172838010880ULL, 0ULL, 257ULL, 16646144ULL, },
   },
   {
-    { 0ULL, 32512ULL, },
-    { 32768ULL, 16128ULL, },
-    { 49152ULL, 7936ULL, },
-    { 57344ULL, 3840ULL, },
-    { 61440ULL, 1792ULL, },
-    { 63488ULL, 768ULL, },
-    { 64512ULL, 256ULL, },
-    { 65024ULL, 0ULL, },
+    { 9259542123273781248ULL, 32512ULL, 128ULL, 0ULL, },
+    { 4629771061636890624ULL, 16128ULL, 64ULL, 32768ULL, },
+    { 2314885530818445312ULL, 7936ULL, 32ULL, 49152ULL, },
+    { 1157442765409222656ULL, 3840ULL, 16ULL, 57344ULL, },
+    { 578721382704611328ULL, 1792ULL, 8ULL, 61440ULL, },
+    { 289360691352305664ULL, 768ULL, 4ULL, 63488ULL, },
+    { 144680345676152832ULL, 256ULL, 2ULL, 64512ULL, },
+    { 72340172838076416ULL, 0ULL, 1ULL, 65024ULL, },
   },
   {
-    { 0ULL, 127ULL, },
-    { 128ULL, 63ULL, },
-    { 192ULL, 31ULL, },
-    { 224ULL, 15ULL, },
-    { 240ULL, 7ULL, },
-    { 248ULL, 3ULL, },
-    { 252ULL, 1ULL, },
-    { 254ULL, 0ULL, },
+    { 9259542123273814016ULL, 127ULL, 0ULL, 0ULL, },
+    { 4629771061636907008ULL, 63ULL, 0ULL, 128ULL, },
+    { 2314885530818453504ULL, 31ULL, 0ULL, 192ULL, },
+    { 1157442765409226752ULL, 15ULL, 0ULL, 224ULL, },
+    { 578721382704613376ULL, 7ULL, 0ULL, 240ULL, },
+    { 289360691352306688ULL, 3ULL, 0ULL, 248ULL, },
+    { 144680345676153344ULL, 1ULL, 0ULL, 252ULL, },
+    { 72340172838076672ULL, 0ULL, 0ULL, 254ULL, },
   },
 };
 
 void super_step_laser(const board_t* board, laser_t* laser) {
   if (laser->is_hit || square_eq(laser->sq, INVALID_SQUARE)) return;
 
-  square_t laser_sq;
-
   // check for correctness (endianness, monarch locations, etc)
-  uint64_t all_pieces;
-  uint64_t laser_map;
+  uint64_t all_pieces = board->black_pawns | board->white_pawns;
+  set_val_in_bitmap(&all_pieces, board->black_monarch.sq, 1);
+  set_val_in_bitmap(&all_pieces, board->white_monarch.sq, 1);
 
-  if (laser->beam_dir.is_file_dir) { // north/south
-    laser_sq = tr_square(laser->sq);
-
-    all_pieces = board->tr_black_pawns & board->tr_white_pawns;
-    set_val_in_bitmap(&all_pieces, tr_square(board->black_monarch.sq), 1);
-    set_val_in_bitmap(&all_pieces, tr_square(board->black_monarch.sq), 1);
-
-    int is_south = (int)(!laser->beam_dir.file_dir.is_north);
-    laser_map = laser_paths[rnk_of(laser_sq)][fil_of(laser_sq)][is_south];
-  } 
-  else { // west/east
-    laser_sq = laser->sq;
-
-    all_pieces = board->black_pawns & board->white_pawns;
-    set_val_in_bitmap(&all_pieces, board->black_monarch.sq, 1);
-    set_val_in_bitmap(&all_pieces, board->white_monarch.sq, 1);
-
-    int is_east = (int)(laser->beam_dir.file_dir.is_north);
-    laser_map = laser_paths[rnk_of(laser_sq)][fil_of(laser_sq)][is_east];
-  }
+  int dir_idx = cardinal_dir_to_index(laser->beam_dir);
+  uint64_t laser_map = laser_paths[rnk_of(laser->sq)][fil_of(laser->sq)][dir_idx];
 
   uint64_t overlap = all_pieces & laser_map;
 
@@ -362,6 +334,9 @@ void super_step_laser(const board_t* board, laser_t* laser) {
   }
   
   // get laser location on all pieces bitboard
+
+  // TODO: FIX: North/west shooting should use the most top-left bit, 
+  // South/east shooting should use the most bot-right bit
   int index = __builtin_ctzll(overlap); // Is this correct? (just copied what move gen did)
 
   int fil = file_from_board_index(index);

@@ -1,7 +1,6 @@
 BOARD_WIDTH = 8
 
-# DIRS = ("N", "E", "S", "W")
-DIRS = ("W", "E")
+DIRS = ("N", "E", "S", "W")
 
 def get_laser_bitboards(row, col):
   output = []

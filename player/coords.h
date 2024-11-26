@@ -83,5 +83,3 @@ square_t take_ordinal_step(square_t sq, ordinal_dir_t step_dir);
 ordinal_dir_t rotate_ordinal(ordinal_dir_t dir, rot_t rot);
 int ordinal_dir_to_index(ordinal_dir_t dir);
 char rank_dir_to_char(rank_dir_t dir, bool capitalize);
-
-square_t tr_square(square_t sq);
