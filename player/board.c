@@ -368,6 +368,7 @@ void super_step_laser(const board_t* board, laser_t* laser) {
   int rnk = rank_from_board_index(index);
 
   square_t sq = square_of(fil, rnk);
+  laser->sq = sq;
   piece_t piece = get_piece_at(board, sq);
 
   // laser hits monarch

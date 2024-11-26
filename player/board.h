@@ -106,6 +106,7 @@ void rotate_piece(piece_t* p, rot_t rot);
 
 laser_t get_laser_origin(const board_t* board, color_t c);
 void step_laser(const board_t* board, laser_t* laser);
+void super_step_laser(const board_t* board, laser_t* laser);
 
 const char* color_to_str(color_t c);
 color_t opp_color(color_t c);
