@@ -1,0 +1,13 @@
+cpus = 8
+game_rounds = 15
+title = basic
+adjudicate = 200
+verbose = true
+
+player = bot_leiserchess_m2
+invoke = ../bin/leiserchess_m2
+fis = 3 0.5
+
+player = bot_leiserchess_g2
+invoke = ../bin/leiserchess_g2
+fis = 3 0.5

@@ -1,0 +1,13 @@
+cpus = 16
+game_rounds = 100
+title = basic
+adjudicate = 200
+verbose = true
+
+player = bot_nolc
+invoke = ../bin/leiserchess_nolc
+fis = 3 0.5
+
+player = bot_dfe3
+invoke = ../bin/leiserchess_dfe32e0ae9457c88b30be1eec837acb11b90fa17
+fis = 3 0.5
