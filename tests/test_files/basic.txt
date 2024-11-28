@@ -4,11 +4,11 @@ title = basic
 adjudicate = 200
 verbose = true
 
-player = cbba
-invoke = ../bin/leiserchess_cbbae9ba7a0845aadec190b918fb727745c4aab1
+player = prelaser
+invoke = ../bin/leiserchess_prelaser
 fis = 3 0.5
 
-player = filerank
+player = postlaser
 invoke = ../player/leiserchess
 fis = 3 0.5
 
