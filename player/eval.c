@@ -149,13 +149,33 @@ float mcede(position_t* p, coord_t fil, coord_t rnk) {
 void add_laser_path(position_t* p, color_t c, float* laser_map) {
   laser_t laser = get_laser_origin(&p->board, c);
   int length = 1;
+  //replace with jump laser
   while (!square_eq(laser.sq, INVALID_SQUARE) && !laser.is_hit) {
-    step_laser(&p->board, &laser);
-    // set laser map to min
-    if (laser_map[square_to_index(laser.sq)] > length) {
-      laser_map[square_to_index(laser.sq)] = length;
+
+    // step_laser(&p->board, &laser);
+    // // set laser map to min
+    // if (laser_map[square_to_index(laser.sq)] > length) {
+    //   laser_map[square_to_index(laser.sq)] = length;
+    // }
+    // length++;
+
+
+    square_t start = laser.sq;
+    cardinal_dir_t dir = laser.beam_dir;
+
+    super_step_laser(&p->board, &laser);
+
+    square_t end = laser.sq;
+
+    for(square_t curr = take_cardinal_step(start, dir); square_in_bounds(curr); curr = take_cardinal_step(curr, dir)) {
+        
+      if (laser_map[square_to_index(curr)] > length) {
+        laser_map[square_to_index(curr)] = length;
+      }
+      length++;
+
+      if (square_eq(curr, end)) break;
     }
-    length++;
   }
 }
 

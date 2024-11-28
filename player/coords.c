@@ -88,6 +88,7 @@ cardinal_dir_t rotate_cardinal(cardinal_dir_t dir, rot_t rot) {
   return dir;
 }
 
+// NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3
 int cardinal_dir_to_index(cardinal_dir_t dir) {
   if (dir.is_file_dir) {
     return dir.file_dir.is_north ? 0 : 2;

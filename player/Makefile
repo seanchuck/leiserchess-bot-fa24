@@ -48,7 +48,8 @@ else ifeq ($(CILKSCALE),1)
 endif
 
 ifeq ($(DEBUG),1)
-	CFLAGS += -O0 -DDEBUG
+	CFLAGS += -O0 -DNDEBUG
+#	CFLAGS += -O0 -DDEBUG
 else
 	CFLAGS += -O3 -DNDEBUG
 endif
