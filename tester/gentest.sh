@@ -13,7 +13,7 @@ path1=$1
 path2=$2
 
 # Default number of game rounds
-default_game_rounds=15
+default_game_rounds=100
 
 # Use the third argument if provided, otherwise use the default
 game_rounds=${3:-$default_game_rounds}
@@ -37,7 +37,7 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 
 # Generate the configuration content
 cat << EOF > "$output_file"
-cpus = 8
+cpus = 16
 game_rounds = $game_rounds
 title = basic
 adjudicate = 200

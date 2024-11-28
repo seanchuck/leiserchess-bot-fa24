@@ -7,7 +7,7 @@
 #include "util.h"
 
 square_t square_of(coord_t fil, coord_t rnk) {
-  square_t s = {ARR_WIDTH * (FIL_ORIGIN + fil) + RNK_ORIGIN + rnk};
+  square_t s = {.file = fil, .rank = rnk};
   DEBUG_LOG(1, "Square of (file %d, rank %d) is %d\n", fil, rnk, s);
   check_square(s);
   return s;
@@ -15,38 +15,38 @@ square_t square_of(coord_t fil, coord_t rnk) {
 
 // file = column
 coord_t fil_of(square_t sq) {
-  coord_t fil = sq.val / ARR_WIDTH - FIL_ORIGIN;
-  DEBUG_LOG(1, "File of square %d is %d\n", sq.val, fil);
+  coord_t fil = sq.file;
+  DEBUG_LOG(1, "File of square %d is %d\n", sq.file, fil);
   return fil;
 }
 
 // rank = row
 coord_t rnk_of(square_t sq) {
-  coord_t rnk = sq.val % ARR_WIDTH - RNK_ORIGIN;
-  DEBUG_LOG(1, "Rank of square %d is %d\n", sq.val, rnk);
+  coord_t rnk = sq.rank;
+  DEBUG_LOG(1, "Rank of square %d is %d\n", sq.rank, rnk);
   return rnk;
 }
 
-bool square_eq(square_t a, square_t b) { return a.val == b.val; }
+bool square_eq(square_t a, square_t b) { return a.file == b.file && a.rank == b.rank; }
 
 // converts a square to string notation, returns number of characters printed
 int square_to_str(square_t sq, char* buf, size_t bufsize) {
   return snprintf(buf, bufsize, "%c%d", 'a' + fil_of(sq), rnk_of(sq));
 }
 
-int square_to_index(square_t sq) { return sq.val; }
+int square_to_index(square_t sq) { return (sq.file * ARR_WIDTH) + sq.rank; }
 
 square_t get_midpoint(square_t a, square_t b) {
-  return (square_t){.val = (a.val + b.val) / 2};
+  return (square_t){.rank = (a.rank + b.rank) / 2, .file = (a.file + b.file) / 2};
 }
 
 void check_square(square_t sq) {
-  tbassert(sq.val < ARR_SIZE && sq.val >= 0, "sq: %d\n", sq.val);
+  tbassert(q.file < ARR_WIDTH && sq.file >= 0, sq.rank < ARR_WIDTH && sq.rank >= 0, "sq: %d\n", sq.rank);
   MARK_USED(sq);
 }
 
 void check_valid_square(square_t sq) {
-  tbassert(sq.val < ARR_SIZE && sq.val > 0, "sq: %d\n", sq.val);
+  tbassert(sq.file < ARR_WIDTH && sq.file >= 0, sq.rank < ARR_WIDTH && sq.rank >= 0, "sq: %d\n", sq.rank);
   MARK_USED(sq);
 }
 
@@ -64,17 +64,9 @@ bool cardinal_dir_eq(cardinal_dir_t a, cardinal_dir_t b) {
                         : (a.rank_dir.is_east == b.rank_dir.is_east));
 }
 
-// helpers for determining offset when taking a step in a direction
-int get_file_offset(file_dir_t dir) { return (dir.is_north) ? 1 : -1; }
-
-int get_rank_offset(rank_dir_t dir) {
-  return (dir.is_east) ? ARR_WIDTH : -ARR_WIDTH;
-}
-
 square_t take_cardinal_step(square_t sq, cardinal_dir_t step_dir) {
-  return (square_t){.val = sq.val + ((step_dir.is_file_dir)
-                                         ? get_file_offset(step_dir.file_dir)
-                                         : get_rank_offset(step_dir.rank_dir))};
+  return (step_dir.is_file_dir) ? (square_t){.rank = sq.rank + (step_dir.file_dir.is_north ? 1 : -1), .file = sq.file} : 
+                                  (square_t){.file = sq.file + (step_dir.rank_dir.is_east ? 1 : -1), .rank = sq.rank};
 }
 
 // helpers for rotating directions
@@ -118,8 +110,7 @@ bool ordinal_dir_eq(ordinal_dir_t a, ordinal_dir_t b) {
 }
 
 square_t take_ordinal_step(square_t sq, ordinal_dir_t step_dir) {
-  return (square_t){.val = sq.val + get_file_offset(step_dir.file_component) +
-                           get_rank_offset(step_dir.rank_component)};
+  return (square_t){.file = sq.file + (step_dir.rank_component.is_east ? 1 : -1), .rank = sq.rank + (step_dir.file_component.is_north ? 1 : -1)};
 }
 
 ordinal_dir_t rotate_ordinal(ordinal_dir_t dir, rot_t rot) {

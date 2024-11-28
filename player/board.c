@@ -34,7 +34,6 @@ int file_from_board_index(int index){return index / BOARD_WIDTH;}
 int rank_from_board_index(int index){return index % BOARD_WIDTH;}
 int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
 
-// TODO: change square to not be padded
 /*
   Gets the value at bit <idx> in <bitmap>
 */
@@ -46,53 +45,35 @@ bool in_range(square_t sq) {
 }
 
 int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
-  int file = fil_of(sq);
-  int rnk = rnk_of(sq);
-
-  // enables us to index in blocks of 8 bits
-  uint8_t* array = (uint8_t*)&bitmap;
-  return (array[col] >> (8 - row - 1)) & 1U;
+  return (bitmap >> ((sq.file << 3) + sq.rank)) & 1U;
 }
 
 // Set the value at bit <idx> in <bitmap>
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
-  int file = fil_of(sq);
-  int rnk = rnk_of(sq);
-
-  if (!in_range(sq))
-    return;
-
-  uint8_t* array = (uint8_t*)bitmap;
-  if (val == 0) {
-    array[file] &= ~(1ULL << rnk);
-  } else {
-    array[file] |= (1ULL << rnk);
-  }
+  int position = ((sq.file << 3) + sq.rank);
+  *bitmap &= ~(1UL << position);
+  *bitmap |= ((uint64_t)val << position);
 }
-
 
 // - -- -- -- - - --- -- -GENERAL BOARD FUNCTIONS -- -- - -- -- -- -- - --
 
 piece_t get_piece_at(const board_t* board, square_t sq) {
   if (!in_range(sq))
     return (piece_t){.typ=INVALID};
+
   ordinal_dir_t ori = {.file_component = {.is_north = get_val_in_bitmap(board->north, sq)}, .rank_component = {.is_east = get_val_in_bitmap(board->east, sq)}};
 
-  if (get_val_in_bitmap(board->black_pawns, sq)) {
+  if (square_eq(sq, board->black_monarch.sq)) {
+    return (piece_t){.color = BLACK, .typ = MONARCH, .monarch_ori = board->black_monarch.dir};
+  } else if (square_eq(sq, board->white_monarch.sq)) {
+    return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = board->white_monarch.dir};
+  } else if (get_val_in_bitmap(board->black_pawns, sq)) {
     return (piece_t){.color = BLACK, .typ = PAWN, .pawn_ori = ori};
   } else if (get_val_in_bitmap(board->white_pawns, sq)) {
     return (piece_t){.color = WHITE, .typ = PAWN, .pawn_ori = ori};
-  } else if (sq.val == board->black_monarch.sq.val) {
-    return (piece_t){.color = BLACK, .typ = MONARCH, .monarch_ori = board->black_monarch.dir};
-  } else if (sq.val == board->white_monarch.sq.val) {
-    return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = board->white_monarch.dir};
   } else {
     return (piece_t){.typ=EMPTY};
   }
-}
-
-bool is_null_piece(const piece_t piece) {
-  return !memcmp(&NULL_PIECE, &piece, sizeof(piece_t));
 }
 
 void set_piece_at(board_t* board, square_t sq, piece_t piece) {
@@ -107,9 +88,9 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
   if (piece.typ == EMPTY) {
     set_val_in_bitmap(&(board->black_pawns), sq, 0);
     set_val_in_bitmap(&(board->white_pawns), sq, 0);
-    if (sq.val == board->black_monarch.sq.val) {
+    if (square_eq(sq, board->black_monarch.sq)) {
       board->black_monarch.sq = INVALID_SQUARE;
-    } else if (sq.val == board->white_monarch.sq.val) {
+    } else if (square_eq(sq, board->white_monarch.sq)) {
       board->white_monarch.sq = INVALID_SQUARE;
     }
   }
@@ -227,7 +208,7 @@ color_t opp_color(color_t c) {
 void print_board(const board_t* board_ptr) {
   for(int i = 0; i < ARR_WIDTH; i++){
     for(int j = 0; j < ARR_WIDTH; j++){
-      piece_t piece = get_piece_at(board_ptr, (square_t){.val = i*ARR_WIDTH+j});
+      piece_t piece = get_piece_at(board_ptr, (square_t){.rank=i, .file=j});
       if (piece.typ != INVALID) {
         printf("%d ", piece.typ);
       }
