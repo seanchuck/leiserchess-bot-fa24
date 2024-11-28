@@ -1,6 +1,5 @@
 cpus = 8
-game_rounds = 100
-title = basic
+game_rounds = 15
 adjudicate = 200
 verbose = true
 
