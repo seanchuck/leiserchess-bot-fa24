@@ -152,38 +152,30 @@ void add_laser_path(position_t* p, color_t c, float* laser_map) {
   //replace with jump laser
   while (!square_eq(laser.sq, INVALID_SQUARE) && !laser.is_hit) {
 
-    // TODO: change to super_step_laser() and manually iter from start 
-    // to end to update laser_map
-    // SEE BELOW
-    step_laser(&p->board, &laser);
-    // set laser map to min
-    if (laser_map[square_to_index(laser.sq)] > length) {
-      laser_map[square_to_index(laser.sq)] = length;
+    // step_laser(&p->board, &laser);
+    // // set laser map to min
+    // if (laser_map[square_to_index(laser.sq)] > length) {
+    //   laser_map[square_to_index(laser.sq)] = length;
+    // }
+    // length++;
+
+
+    square_t start = laser.sq;
+    cardinal_dir_t dir = laser.beam_dir;
+
+    super_step_laser(&p->board, &laser);
+
+    square_t end = laser.sq;
+
+    for(square_t curr = take_cardinal_step(start, dir); square_in_bounds(curr); curr = take_cardinal_step(curr, dir)) {
+        
+      if (laser_map[square_to_index(curr)] > length) {
+        laser_map[square_to_index(curr)] = length;
+      }
+      length++;
+
+      if (square_eq(curr, end)) break;
     }
-    length++;
-
-    // TODO: NEW with super_step_laser()
-    // square_t start = laser.sq;
-    // super_step_laser(&p->board, &laser);
-    // square_t end = laser.sq;
-
-    // // if file direction laser
-    // int rank_incr = rnk_of(end) > rnk_of(start) ? 1 : -1; // check iter direction
-    // for(int rank = rnk_of(start); rank != rnk_of(end); rank += rank_incr) {
-    //   if (laser_map[square_to_index(laser.sq)] > length) {
-    //     laser_map[square_to_index(laser.sq)] = length;
-    //   }
-    //   length++;
-    // }
-
-    // // if rank direction laser
-    // int file_incr = fil_of(end) > fil_of(start) ? 1 : -1; // check iter direction
-    // for(int file = fil_of(start); file != fil_of(end); file += file_incr) {
-    //   if (laser_map[square_to_index(laser.sq)] > length) {
-    //     laser_map[square_to_index(laser.sq)] = length;
-    //   }
-    //   length++;
-    // }
   }
 }
 
