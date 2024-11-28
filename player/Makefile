@@ -9,7 +9,7 @@ CC := clang-6106
 # CC := clang
 NAME := $(if $(HASH),leiserchess_$(HASH),leiserchess)
 
-TARGET := ../bin/$(NAME)
+TARGET := leiserchess
 
 SRC := leiserchess.c util.c tt.c fen.c move_gen.c search.c eval.c end_game.c board.c coords.c zob.c
 OBJ := $(SRC:.c=.o)
