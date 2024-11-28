@@ -9,8 +9,8 @@
 typedef int coord_t;
 
 typedef struct {
-  coord_t rank;
-  coord_t file;
+  int rank;
+  int file;
 } square_t;
 
 typedef struct {
@@ -20,8 +20,8 @@ typedef struct {
 
 // square_t may represent an invalid board coordinate. For example, if a
 // function that finds the position of a monarch finds that there is no monarch
-// #define INVALID_SQUARE ((square_t){.val = 0})
-#define INVALID_SQUARE ((square_t){.file = -1, .rank = -1})
+#define INVALID_SQUARE ((square_t){.rank = -1, .file=-1})
+
 
 // Directions on the board are represented as a composition of directions that
 // run along files (called NORTH and SOUTH) and directions that run along ranks

@@ -56,8 +56,6 @@ typedef struct {
 // currently optimizing for function speed
 typedef struct {
   // Original board rep
-  piece_t pieces[ARR_SIZE];  // TODO: reduce to just 18 pieces, or get rid of
-                             // altogether
   color_t color_to_move;
   uint64_t zob_key;
 
