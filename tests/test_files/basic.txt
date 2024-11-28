@@ -1,13 +1,14 @@
-cpus = 1
-game_rounds = 10
+cpus = 2
+game_rounds = 16
 title = basic
 adjudicate = 200
 verbose = true
 
-player = player_1
-invoke = ../player/leiserchess
-depth = 2
+player = 3b7
+invoke = ../bin/leiserchess_3b732f4be09cadeb7f04ca0b6ed03d64415f4f1c
+fis = 3 0.5
 
-player = player_2
+player = filerank
 invoke = ../player/leiserchess
-depth = 2
+fis = 3 0.5
+

@@ -105,9 +105,5 @@ void step_laser(const board_t* board, laser_t* laser);
 
 const char* color_to_str(color_t c);
 color_t opp_color(color_t c);
-
-<<<<<<< HEAD
 uint64_t recompute_zob(const board_t* board);
-=======
 void print_board(const board_t* board_ptr);
->>>>>>> 8b652c910eab1ef5e232342450406c1b360121e5
