@@ -62,7 +62,7 @@ endif
 
 # DO NOT MODIFY THE ARCHITECTURES
 ifeq ($(LOCAL),0)
-	# You will be graded on x86-64-v4 (NOT haswell).
+	# You will be graded on x86-64-v4 (NOT HASWELL!)
 	CFLAGS += -march=x86-64-v4
 else ifeq ($(UNAME),Darwin)
 	CFLAGS += -DMACPORT

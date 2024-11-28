@@ -29,6 +29,7 @@ coord_t rnk_of(square_t sq) {
 
 bool square_eq(square_t a, square_t b) { return a.file == b.file && a.rank == b.rank; }
 
+
 // converts a square to string notation, returns number of characters printed
 int square_to_str(square_t sq, char* buf, size_t bufsize) {
   return snprintf(buf, bufsize, "%c%d", 'a' + fil_of(sq), rnk_of(sq));
@@ -144,4 +145,9 @@ cardinal_dir_t reflect(cardinal_dir_t beam_dir, ordinal_dir_t pawn_ori) {
   }
   // beam hits side of pawn
   return beam_dir;
+}
+
+// checks if a square is within the board bounds
+bool square_in_bounds(square_t sq) { 
+  return (sq.rank >= 0 && sq.rank < BOARD_WIDTH) && (sq.file >= 0 && sq.file < BOARD_WIDTH);
 }
