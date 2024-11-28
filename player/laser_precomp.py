@@ -49,7 +49,6 @@ if __name__ == "__main__":
   print("};")
 
 
-
   # TEST: laser board
   # file = 3
   # rank = 0
@@ -65,29 +64,9 @@ if __name__ == "__main__":
   #       print_board += "\n"
   #   print(print_board)
 
-
-  # board = [[0 for file in range(8)] for rank in range(7, -1, -1)]
-  # for row in board:
-  #   print(row)
-
-
-  # TEST: board layout
-  # int file_from_board_index(int index){return index / BOARD_WIDTH;}
-  # int rank_from_board_index(int index){return index % BOARD_WIDTH;}
-  # int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
-
-  # index = 8
-  # file = 0
-  # rank = 7
-  # print(index // BOARD_WIDTH)
-  # print(index % BOARD_WIDTH)
-  # print(file * BOARD_WIDTH + rank)
-
   # board = [[file*8+rank for file in range(8)] for rank in range(7, -1, -1)]
   # for row in board:
   #   print(row)
-
-
 
   # STARTING BOARD
   # starting = str(bin(2600868470926648344))[2:]

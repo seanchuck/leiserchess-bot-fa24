@@ -95,13 +95,11 @@ void move_to_str(move_t mv, char* buf, size_t bufsize) {
 // c : Color of monarch shooting laser.
 square_t fire_laser(const position_t* p, color_t c) {
   laser_t laser = get_laser_origin(&p->board, c);
-  // printf("LASER start rank %d, file %d\n", laser.sq.rank, laser.sq.file);
   // replace with jump laser
   while (!square_eq(laser.sq, INVALID_SQUARE) && !laser.is_hit) {
     // step_laser(&p->board, &laser);
     super_step_laser(&p->board, &laser);
   }
-  // printf("LASER end rank %d, file %d\n", laser.sq.rank, laser.sq.file);
   return laser.sq;
 }
 

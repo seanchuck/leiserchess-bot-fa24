@@ -43,9 +43,17 @@ int file_from_board_index(int index){return index / BOARD_WIDTH;}
 int rank_from_board_index(int index){return index % BOARD_WIDTH;}
 int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
 
-// CHECK: the following fxns store the board in reverse. (0,0) is top right in the bitboard?
+// BITBOARDS: stored in backwards order: 
+// rank 0 file 0 is at bit 63
+// rank 1 file 0 is at bit 62
+// rank 0 file 1 is at bit 55
+// rank 7 file 7 is at bit 0
 
-// TODO: change square to not be paddedfile_from_board_index
+// index above is the number of trailing bits from the current square
+
+// imagine the pictures in the handouts but turned 90 degrees CCW
+
+// TODO: change square to not be padded
 // Gets the value at bit <idx> in <bitmap>
 int get_val_in_bitmap(uint64_t bitmap, square_t sq) {
   int file = fil_of(sq);
@@ -328,11 +336,7 @@ void super_step_laser(const board_t* board, laser_t* laser) {
   int dir_idx = cardinal_dir_to_index(laser->beam_dir);
   uint64_t laser_map = laser_paths[rnk_of(laser->sq)][fil_of(laser->sq)][dir_idx];
 
-  // printf("super step laser pieces %lu\n", all_pieces);
-  // printf("super step laser map %lu\n", laser_map);
-
   uint64_t overlap = all_pieces & laser_map;
-  // printf("super step laser overlap %lu\n", overlap);
 
   // laser runs off the edge of the board
   if (overlap == 0) {
@@ -348,11 +352,11 @@ void super_step_laser(const board_t* board, laser_t* laser) {
   bool is_north = laser->beam_dir.is_file_dir && laser->beam_dir.file_dir.is_north;
   bool is_east =  !laser->beam_dir.is_file_dir && laser->beam_dir.rank_dir.is_east;
 
-  if (is_north || is_east) {
-    index = __builtin_ctzl(overlap); // LSB
+  if (is_north || is_east) { // LSB
+    index = __builtin_ctzl(overlap); 
   }
-  else {
-    index = 63 - __builtin_clzl(overlap); // MSB
+  else { // MSB
+    index = (BOARD_WIDTH*BOARD_WIDTH-1) - __builtin_clzl(overlap);
   }
 
   int fil = file_from_board_index(index);
