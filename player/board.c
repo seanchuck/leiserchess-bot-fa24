@@ -34,6 +34,10 @@ int file_from_board_index(int index){return index / BOARD_WIDTH;}
 int rank_from_board_index(int index){return index % BOARD_WIDTH;}
 int get_board_index(int file, int rank) {return file * BOARD_WIDTH + rank;}
 
+/*
+  Gets the value at bit <idx> in <bitmap>
+*/
+
 bool in_range(square_t sq) {
   coord_t row = rnk_of(sq);
   coord_t col = fil_of(sq);

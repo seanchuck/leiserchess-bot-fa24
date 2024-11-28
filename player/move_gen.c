@@ -439,6 +439,12 @@ bool move_eq(move_t a, move_t b) {
          square_eq(a.to_sq, b.to_sq);
 }
 
+
+bool in_bounds(int rnk, int fil) {
+  return fil >= 0 && rnk >= 0 && fil < 8 && rnk < 8;
+}
+
+
 sortable_move_t make_sortable(move_t mv) {
   sortable_move_t sortable;
   sortable.key = 0;
@@ -580,7 +586,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
         continue;  // only pawns can jump for these directions
 
        // there must be an oppponent pawn to jump over
-      if (!in_bounds(v_rnk, v_fil) || !get_val_in_bitmap(other_pawns, victim_sq))
+      if (!in_bounds(victim_sq.rank, victim_sq.file) || !get_val_in_bitmap(other_pawns, victim_sq))
         continue;
 
       square_t dest =
@@ -604,7 +610,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       }
 
       // destination square must be open!
-      if (!in_bounds(d_rnk, d_fil) || 
+      if (!in_bounds(dest.rank, dest.file) || 
           get_val_in_bitmap(black_pieces, dest) || 
           get_val_in_bitmap(white_pieces, dest)) continue;
 
