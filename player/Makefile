@@ -19,7 +19,7 @@ HASH ?=
 UNAME := $(shell uname)
 LOCAL := 0
 DEBUG := 0
-FLTO := 0
+FLTO := 1
 VERBOSE := 0
 
 COMMONFLAGS := -Wall -Werror -Wextra
@@ -31,12 +31,12 @@ ifeq ($(PARALLEL),1)
 	LDFLAGS += -fopencilk
 endif
 
+
 ifeq ($(DET),1)
     CFLAGS += -DDET=1
 else
     CFLAGS += -DDET=0
 endif
-
 
 # for Cilksan and Cilkscale
 ifeq ($(CILKSAN),1)
@@ -64,8 +64,8 @@ endif
 
 # DO NOT MODIFY THE ARCHITECTURES
 ifeq ($(LOCAL),0)
-	# You will be graded on haswell.
-	CFLAGS += -march=haswell
+	# You will be graded on x86-64-v4 (NOT HASWELL!)
+	CFLAGS += -march=x86-64-v4
 else ifeq ($(UNAME),Darwin)
 	CFLAGS += -DMACPORT
 else

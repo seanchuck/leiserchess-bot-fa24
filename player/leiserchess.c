@@ -478,7 +478,6 @@ void write_laser(position_t* np, char* laser_origin_str, char* laser_str) {
   laser_str[length] = 0;
 }
 
-
 // -----------------------------------------------------------------------------
 // main - implements the UCI protocol. The command line interface is
 // described in doc/engine-interface.txt
@@ -489,7 +488,6 @@ void write_laser(position_t* np, char* laser_origin_str, char* laser_str) {
 // agent using UCI to communicate with this bot.
 
 int main(int argc, char* argv[]) {
-  // gme is an array of positions
   position_t* gme = (position_t*)malloc(sizeof(position_t) * MAX_PLY_IN_GAME);
 
   setbuf(stdout, NULL);
@@ -527,7 +525,7 @@ int main(int argc, char* argv[]) {
   double start_time = milliseconds();
 
   while (true) {
-    fprintf(OUT, "-------------------------\n");
+    // fprintf(OUT, "---------------\n");
     int n;
 
     if (fgets(istr, 20478, IN) != NULL) {
@@ -584,7 +582,7 @@ int main(int argc, char* argv[]) {
             bool draws = is_draw(&next);
             char fen[200];
             pos_to_fen(&next, fen);
-            fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
+            fprintf(OUT, "%s,%s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
                     laser_str, keyframe_fen, fen,
                     (white_wins ? "wwin"
                                 : (black_wins ? "bwin"
@@ -667,14 +665,12 @@ int main(int argc, char* argv[]) {
           fprintf(OUT, "info Second argument (move position) required.\n");
           continue;
         }
-
         if (is_ILLEGAL(victims)) {
           fprintf(OUT, "info Illegal move %s\n", tok[1]);
           fprintf(OUT,
                   "move victims -1\n");  // DO NOT CHANGE THIS LINE!!! needs to
                                          // be this format for the autotester
         } else {
-          // register the move
           ix++;
           display(&gme[ix]);
           fprintf(OUT, "move victims %d\n",
@@ -892,72 +888,111 @@ int main(int argc, char* argv[]) {
         do_perft(&gme[ix], depth);
         continue;
       }
+      if (strcmp(tok[0], "depth3") == 0) {
+          int count = 0;
+          fprintf(OUT, "Depth 3 Moves:\n");
 
-      // UCI ADDITIONS
-      if (strcmp(tok[0], "movehistory") == 0) {
-        move_t mv;
-        char buf[MAX_CHARS_IN_MOVE];
+          sortable_move_t lst[MAX_NUM_MOVES];
+          int num_moves = generate_all(gme, lst);
+          position_t np1, np2;
 
-        fprintf(OUT, "[");
+          for (int i = 0; i < num_moves; i++) {
+              move_t mv1 = get_move(lst[i]);
+              execute_turn(gme, &np1, mv1, false);
 
-        // print move by move
-        for (int j = 1; j <= ix; j++) {
-          mv = gme[j].last_move;
-          move_to_str(mv, buf, sizeof(mv));
-          fprintf(OUT, "%s, ", buf);
-        }
-        fprintf(OUT, "]");
-        continue;
-      }
+              sortable_move_t lst2[MAX_NUM_MOVES];
+              int num_moves2 = generate_all(&np1, lst2);
 
-      // undo a move previously execute by "move"
-      if (strcmp(tok[0], "undomove") == 0) {
-        if (ix > 0) {
-          ix--; // this gme ix will just be written over with next move
-          fprintf(OUT, "**undomove succesful**\n");
-        } else {
-          fprintf(OUT, "**No moves to undo**\n");
-        }
-        display(&gme[ix]);
-        continue;
-      }
+              for (int j = 0; j < num_moves2; j++) {
+                  move_t mv2 = get_move(lst2[j]);
+                  execute_turn(&np1, &np2, mv2, false);
 
-      // displays valid moves based on the current 
-      // board position 
-      if (strcmp(tok[0], "vcmoves") == 0) {
-        fprintf(OUT, "start\n");
-        position_t p = gme[ix];
-        position_t np;
-        sortable_move_t lst[MAX_NUM_MOVES];
-        int num_moves = generate_all(&p, lst);
+                  sortable_move_t lst3[MAX_NUM_MOVES];
+                  int num_moves3 = generate_all(&np2, lst3);
 
-        // iterate over all possible moves
-        for (int i = 0; i < num_moves; ++i) {
-          char mv_str[MAX_CHARS_IN_MOVE];
-          move_t mv = get_move(lst[i]);
-          move_to_str(mv, mv_str, MAX_CHARS_IN_MOVE);
-          char laser_origin_str[5];
-          char laser_str[300];
-          move_piece(&p, &np, mv);
-          char keyframe_fen[200];
-          pos_to_fen(&np, keyframe_fen);
-          write_laser(&np, laser_origin_str, laser_str);
-          position_t next;
-          execute_turn(&p, &next, mv, false);
-          bool white_wins = player_wins(&next, WHITE);
-          bool black_wins = player_wins(&next, BLACK);
-          bool draws = is_draw(&next);
-          char fen[200];
-          pos_to_fen(&next, fen);
-          fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
-                  laser_str, keyframe_fen, fen,
-                  (white_wins ? "wwin"
-                              : (black_wins ? "bwin"
-                                            : (draws ? "draw" : "ongoing"))));
+                  for (int k = 0; k < num_moves3; k++) {
+                      move_t mv3 = get_move(lst3[k]);
+
+                      char move_str[MAX_CHARS_IN_MOVE];
+                      move_to_str(mv3, move_str, MAX_CHARS_IN_MOVE);
+
+                      // Debug output to verify each move
+                      fprintf(OUT, "%s, ", move_str);
+
+                      count++;
+                  }
+              }
           }
-          fprintf(OUT, "end\n");
-          continue;
-        }
+
+          fprintf(OUT, "Total moves at depth 3: %d\n", count);
+      }
+
+
+  //     // UCI ADDITIONS
+  //     if (strcmp(tok[0], "movehistory") == 0) {
+  //       move_t mv;
+  //       char buf[MAX_CHARS_IN_MOVE];
+
+  //       fprintf(OUT, "[");
+
+  //       // print move by move
+  //       for (int j = 1; j <= ix; j++) {
+  //         mv = gme[j].last_move;
+  //         move_to_str(mv, buf, sizeof(mv));
+  //         fprintf(OUT, "%s, ", buf);
+  //       }
+  //       fprintf(OUT, "]");
+  //       continue;
+  //     }
+
+  //     // undo a move previously execute by "move"
+  //     if (strcmp(tok[0], "undomove") == 0) {
+  //       if (ix > 0) {
+  //         ix--; // this gme ix will just be written over with next move
+  //         fprintf(OUT, "**undomove succesful**\n");
+  //       } else {
+  //         fprintf(OUT, "**No moves to undo**\n");
+  //       }
+  //       display(&gme[ix]);
+  //       continue;
+  //     }
+
+  //     // displays valid moves based on the current 
+  //     // board position 
+  //     if (strcmp(tok[0], "vcmoves") == 0) {
+  //       fprintf(OUT, "start\n");
+  //       position_t p = gme[ix];
+  //       position_t np;
+  //       sortable_move_t lst[MAX_NUM_MOVES];
+  //       int num_moves = generate_all(&p, lst);
+
+  //       // iterate over all possible moves
+  //       for (int i = 0; i < num_moves; ++i) {
+  //         char mv_str[MAX_CHARS_IN_MOVE];
+  //         move_t mv = get_move(lst[i]);
+  //         move_to_str(mv, mv_str, MAX_CHARS_IN_MOVE);
+  //         char laser_origin_str[5];
+  //         char laser_str[300];
+  //         move_piece(&p, &np, mv);
+  //         char keyframe_fen[200];
+  //         pos_to_fen(&np, keyframe_fen);
+  //         write_laser(&np, laser_origin_str, laser_str);
+  //         position_t next;
+  //         execute_turn(&p, &next, mv, false);
+  //         bool white_wins = player_wins(&next, WHITE);
+  //         bool black_wins = player_wins(&next, BLACK);
+  //         bool draws = is_draw(&next);
+  //         char fen[200];
+  //         pos_to_fen(&next, fen);
+  //         fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
+  //                 laser_str, keyframe_fen, fen,
+  //                 (white_wins ? "wwin"
+  //                             : (black_wins ? "bwin"
+  //                                           : (draws ? "draw" : "ongoing"))));
+  //         }
+  //         fprintf(OUT, "end\n");
+  //         continue;
+  //       }
 
 
       fprintf(OUT,
@@ -965,7 +1000,6 @@ int main(int argc, char* argv[]) {
       continue;
     }
   }
-
 
   tt_free_hashtable();
   return 0;
