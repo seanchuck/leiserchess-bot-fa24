@@ -149,17 +149,7 @@ float mcede(position_t* p, coord_t fil, coord_t rnk) {
 void add_laser_path(position_t* p, color_t c, float* laser_map) {
   laser_t laser = get_laser_origin(&p->board, c);
   int length = 1;
-  //replace with jump laser
   while (!square_eq(laser.sq, INVALID_SQUARE) && !laser.is_hit) {
-
-    // step_laser(&p->board, &laser);
-    // // set laser map to min
-    // if (laser_map[square_to_index(laser.sq)] > length) {
-    //   laser_map[square_to_index(laser.sq)] = length;
-    // }
-    // length++;
-
-
     square_t start = laser.sq;
     cardinal_dir_t dir = laser.beam_dir;
 
@@ -167,13 +157,11 @@ void add_laser_path(position_t* p, color_t c, float* laser_map) {
 
     square_t end = laser.sq;
 
-    for(square_t curr = take_cardinal_step(start, dir); square_in_bounds(curr); curr = take_cardinal_step(curr, dir)) {
-        
+    for (square_t curr = take_cardinal_step(start, dir); square_in_bounds(curr); curr = take_cardinal_step(curr, dir)) {
       if (laser_map[square_to_index(curr)] > length) {
         laser_map[square_to_index(curr)] = length;
       }
       length++;
-
       if (square_eq(curr, end)) break;
     }
   }
@@ -204,6 +192,10 @@ float laser_coverage(position_t* p, color_t color) {
 
   float coverage_map[ARR_SIZE];
 
+  float avoid_map[ARR_SIZE];
+  add_laser_path(p, color, avoid_map);
+  int no_impact_multiplier = 0;
+
   // initialization
   for (int i = 0; i < ARR_SIZE; ++i) {
     coverage_map[i] = FLT_MAX;
@@ -212,6 +204,10 @@ float laser_coverage(position_t* p, color_t color) {
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     move_t mv = get_move(moves[i]);
+
+    if (!coverage_map[square_to_index(mv.to_sq)])
+      no_impact_multiplier++;
+
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path
   }
@@ -230,11 +226,13 @@ float laser_coverage(position_t* p, color_t color) {
     for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
       for (coord_t rnk = 0; rnk < BOARD_WIDTH; ++rnk) {
         square_t sq = square_of(fil, rnk);
-        if (coverage_map[square_to_index(sq)] < FLT_MAX) {
+        int index = square_to_index(sq);
+        coverage_map[index] += avoid_map[index] * no_impact_multiplier;
+        if (coverage_map[index] < FLT_MAX) {
           tbassert(mult_dist(sq, opp_monarch_sq) > 0,
                    "mult_distance must be positive");
           result += (((manhattan_dist(monarch_sq, sq)) /
-                      (coverage_map[square_to_index(sq)]))) *
+                      (coverage_map[index]))) *
                     mult_dist(sq, opp_monarch_sq);
         }
       }
