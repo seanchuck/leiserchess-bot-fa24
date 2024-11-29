@@ -203,10 +203,11 @@ float laser_coverage(position_t* p, color_t color) {
 
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
-    move_t mv = get_move(moves[i]);
-
-    if (!coverage_map[square_to_index(mv.to_sq)])
+    move_t mv = get_move(moves[i]); 
+    if (!coverage_map[square_to_index(mv.to_sq)]) {
       no_impact_multiplier++;
+      continue;
+    }
 
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path
