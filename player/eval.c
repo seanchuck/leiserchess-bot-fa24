@@ -204,8 +204,8 @@ float laser_coverage(position_t* p, color_t color) {
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     move_t mv = get_move(moves[i]); 
-    if ((mv.rot == NO_ROT && !coverage_map[square_to_index(mv.from_sq)]) || 
-        (mv.rot != NO_ROT && !coverage_map[square_to_index(mv.from_sq)] && !coverage_map[square_to_index(mv.to_sq)])) {
+    if ((mv.rot != NO_ROT && !coverage_map[square_to_index(mv.from_sq)]) || 
+        (mv.rot == NO_ROT && !coverage_map[square_to_index(mv.from_sq)] && !coverage_map[square_to_index(mv.to_sq)])) {
       no_impact_multiplier++;
       continue;
     }
