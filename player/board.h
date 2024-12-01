@@ -1,6 +1,8 @@
 #pragma once
 
 #include "coords.h"
+#include <stdio.h>
+
 
 // The board is centered in a ARR_WIDTH x ARR_WIDTH array, with the
 // (ample) excess height and width being used for sentinels.
@@ -64,14 +66,14 @@ typedef struct {
   //  LSB is (0, 0), which is bottom left corner
   //  MSB is (7, 7), which is top left corner
   uint64_t white_pawns;  // locations of white (tangerine) pieces on the gameboard
+  monarch_t white_monarch;
   uint64_t black_pawns;  // locations of black (lavender) pieces on the gameboard
+  monarch_t black_monarch;
   uint64_t north;   // 1 for north
   uint64_t east;    // 1 for east
 
   // 2 bits for orientation (00 = NE, 01 = SE, 10 = SW, 11 = NW); 6 bits for
   // position
-  monarch_t white_monarch;
-  monarch_t black_monarch;
 
 } board_t;
 
@@ -87,8 +89,6 @@ int file_from_board_index(int index);
 int rank_from_board_index(int index);
 int get_board_index(int file, int rank);
 
-piece_t get_piece_at(const board_t* board, square_t sq);
-void set_piece_at(board_t* board, square_t sq, piece_t piece);
 void toggle_color_to_move(board_t* board);
 void check_board_zob(const board_t* board);
 square_t get_monarch(const board_t* board, color_t c);
@@ -97,6 +97,32 @@ void equivalent(const board_t* board);
 
 void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val);
 int get_val_in_bitmap(uint64_t bitmap, square_t sq);
+
+inline __attribute__((always_inline)) piece_t get_piece_at(const board_t* board, square_t sq) {
+  if (!square_in_bounds(sq))
+    return (piece_t){.typ=INVALID};
+
+  uint64_t pawns = board->black_pawns | board->white_pawns;
+  int is_pawn = get_val_in_bitmap(pawns, sq);
+  
+  int is_black_monarch = square_eq(sq, board->black_monarch.sq);
+  int is_white_monarch = square_eq(sq, board->white_monarch.sq);
+
+  if (!is_pawn && !is_black_monarch && !is_white_monarch) {
+    return (piece_t){.typ=EMPTY};
+  }
+  
+  if (is_pawn) {
+    color_t color = get_val_in_bitmap(board->black_pawns, sq); // 1 == BLACK
+    ordinal_dir_t ori = {.file_component = {.is_north = get_val_in_bitmap(board->north, sq)}, .rank_component = {.is_east = get_val_in_bitmap(board->east, sq)}};
+    return (piece_t){.color = color, .typ = PAWN, .pawn_ori = ori};
+  } else {
+    color_t color = is_black_monarch;
+    cardinal_dir_t ori = (square_eq(sq, board->black_monarch.sq)) ? board->black_monarch.dir : board->white_monarch.dir;
+    return (piece_t){.color = color, .typ = MONARCH, .monarch_ori = ori};
+  }
+}
+void set_piece_at(board_t* board, square_t sq, piece_t piece);
 
 void rotate_piece(piece_t* p, rot_t rot);
 

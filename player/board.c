@@ -58,26 +58,8 @@ void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
 
 // - -- -- -- - - --- -- -GENERAL BOARD FUNCTIONS -- -- - -- -- -- -- - --
 
-piece_t get_piece_at(const board_t* board, square_t sq) {
-  if (!square_in_bounds(sq))
-    return (piece_t){.typ=INVALID};
 
-  ordinal_dir_t ori = {.file_component = {.is_north = get_val_in_bitmap(board->north, sq)}, .rank_component = {.is_east = get_val_in_bitmap(board->east, sq)}};
-
-  if (square_eq(sq, board->black_monarch.sq)) {
-    return (piece_t){.color = BLACK, .typ = MONARCH, .monarch_ori = board->black_monarch.dir};
-  } else if (square_eq(sq, board->white_monarch.sq)) {
-    return (piece_t){.color = WHITE, .typ = MONARCH, .monarch_ori = board->white_monarch.dir};
-  } else if (get_val_in_bitmap(board->black_pawns, sq)) {
-    return (piece_t){.color = BLACK, .typ = PAWN, .pawn_ori = ori};
-  } else if (get_val_in_bitmap(board->white_pawns, sq)) {
-    return (piece_t){.color = WHITE, .typ = PAWN, .pawn_ori = ori};
-  } else {
-    return (piece_t){.typ=EMPTY};
-  }
-}
-
-void set_piece_at(board_t* board, square_t sq, piece_t piece) {
+inline __attribute__((always_inline)) void set_piece_at(board_t* board, square_t sq, piece_t piece) {
   board->zob_key = toggle_piece(
       toggle_piece(board->zob_key, sq, get_piece_at(board, sq)), sq, piece);
 
