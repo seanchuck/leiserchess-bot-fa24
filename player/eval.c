@@ -307,139 +307,162 @@ score_t eval(position_t* p, bool verbose) {
   ev_score_t score[2][NUM_HEURISTICS] = {0};
   char sq_str[MAX_CHARS_IN_MOVE];
 
-  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      square_t sq = square_of(fil, rnk);
-      piece_t piece = get_piece_at(&p->board, sq);
-      color_t c = piece.color;
-      if (verbose) {
-        square_to_str(sq, sq_str, MAX_CHARS_IN_MOVE);
+  board_t board = p->board;
+
+  // PMATerial heuristic: Bonus for each Pawn
+  // do a pop count before adding in the monarchs
+  // int white_pawn_count = __builtin_popcountll(board.white_pawns);
+  // int black_pawn_count = __builtin_popcountll(board.black_pawns);
+  // update_int(&score[WHITE][PMAT], white_pawn_count);
+  // update_int(&score[BLACK][PMAT], black_pawn_count);
+
+  uint64_t black_pieces = board.black_pawns;
+  uint64_t white_pieces = board.white_pawns;
+  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 1);
+  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 1);
+  
+  // all pawns and monarchs on single board
+  uint64_t all_pieces = black_pieces | white_pieces;
+
+
+  while (all_pieces) {
+    uint64_t lsb = (all_pieces & -all_pieces); // index of first 1
+    int index = __builtin_ctzl(lsb);
+    all_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
+
+    int fil = file_from_board_index(index);
+    int rnk = rank_from_board_index(index);
+
+    square_t sq = square_of(fil, rnk);
+    piece_t piece = get_piece_at(&p->board, sq);
+    color_t c = piece.color;
+    ptype_t typ = piece.typ;
+    // color_t c = get_val_in_bitmap(white_pieces, sq) ? WHITE : BLACK;
+    // ptype_t typ = (square_eq(sq, board.black_monarch.sq) || square_eq(sq, board.white_monarch.sq)) ? MONARCH : PAWN;
+
+    if (verbose) {
+      square_to_str(sq, sq_str, MAX_CHARS_IN_MOVE);
+    }
+
+    int centrality = get_centrality(fil, rnk);
+
+    switch (typ) {
+      case PAWN: {
+        // PMATerial heuristic: Bonus for each Pawn
+        update_int(&score[c][PMAT], 1);
+        if (verbose) {
+          printf("PMATerial bonus for %s Pawn on %s\n", color_to_str(c),
+                  sq_str);
+        }
+
+        // Pawn Distance to MONarch heuristic: sum of harmonic distance of
+        // player's pieces to their monarch
+        if (!square_eq(get_monarch(&p->board, c), INVALID_SQUARE)) {
+          float prox_bonus = h_dist(sq, get_monarch(&p->board, c));
+          update_float(&score[c][PDMON], prox_bonus);
+          if (verbose) {
+            printf("PDMON bonus %.2f for %s Pawn on %s\n", prox_bonus,
+                    color_to_str(c), sq_str);
+          }
+        }
+        // Pawn Distance to OPPonent heuristic: sum of harmonic distance of
+        // player's pieces to opp monarch
+        if (!square_eq(get_monarch(&p->board, opp_color(c)),
+                        INVALID_SQUARE)) {
+          float prox_bonus = h_dist(sq, get_monarch(&p->board, opp_color(c)));
+          update_float(&score[c][PDOPP], prox_bonus);
+          if (verbose) {
+            printf("PDMON bonus %.2f for %s Pawn on %s\n", prox_bonus,
+                    color_to_str(c), sq_str);
+          }
+        }
+
+        // PMID heuristic: Pawns should try to be close to the center of
+        // the board to maximize usefulness
+        update_float(&score[c][PMID], centrality);
+        if (verbose) {
+          printf("PMID bonus %d for %s Pawn on %s\n", centrality,
+                  color_to_str(c), sq_str);
+        }
+
+        // PBLOCK heuristic: number of potential jumps that are blocked by the
+        // pawn touch rule
+        int blocked_squares = 0;
+        cardinal_dir_t cardinals[] = {
+            cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
+            cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
+        for (int jump_dir = 0; jump_dir < (int)COUNT_OF(cardinals);
+              jump_dir++) {
+          square_t dest = take_cardinal_step(sq, cardinals[jump_dir]);
+          for (int adjacent_dir = 0; adjacent_dir < (int)COUNT_OF(cardinals);
+                adjacent_dir++) {
+            square_t adjacent =
+                take_cardinal_step(dest, cardinals[adjacent_dir]);
+            if (!square_eq(adjacent, sq) &&
+                get_piece_at(&p->board, adjacent).typ == PAWN &&
+                get_piece_at(&p->board, adjacent).color == c) {
+              blocked_squares++;
+              break;
+            }
+          }
+        }
+        update_int(&score[c][PBLOCK], blocked_squares);
+
+        // PISO heuristic: number of pawns that are not protected in any way
+        // by another pawn
+        if (blocked_squares == 0) {
+          update_int(&score[c][PISO], -1);
+        }
+
+        // PBOX heuristic: number of pawns in bounding box containing both
+        // monarchs
+        square_t white_monarch = get_monarch(&p->board, WHITE);
+        square_t black_monarch = get_monarch(&p->board, BLACK);
+        if (!square_eq(white_monarch, INVALID_SQUARE) &&
+            !square_eq(black_monarch, INVALID_SQUARE)) {
+          if ((rnk_of(sq) <= rnk_of(white_monarch) ||
+                rnk_of(sq) <= rnk_of(black_monarch)) &&
+              (rnk_of(sq) >= rnk_of(white_monarch) ||
+                rnk_of(sq) >= rnk_of(black_monarch)) &&
+              (fil_of(sq) <= fil_of(white_monarch) ||
+                fil_of(sq) <= fil_of(black_monarch)) &&
+              (fil_of(sq) >= fil_of(white_monarch) ||
+                fil_of(sq) >= fil_of(black_monarch))) {
+            update_int(&score[c][PBOX], 1);
+          }
+        }
+        break;
       }
-
-      int centrality = get_centrality(fil, rnk);
-
-      switch (piece.typ) {
-        case EMPTY:
-          break;
-        case PAWN: {
-          // PMATerial heuristic: Bonus for each Pawn
-          update_int(&score[c][PMAT], 1);
-          if (verbose) {
-            printf("PMATerial bonus for %s Pawn on %s\n", color_to_str(c),
-                   sq_str);
-          }
-
-          // Pawn Distance to MONarch heuristic: sum of harmonic distance of
-          // player's pieces to their monarch
-          if (!square_eq(get_monarch(&p->board, c), INVALID_SQUARE)) {
-            float prox_bonus = h_dist(sq, get_monarch(&p->board, c));
-            update_float(&score[c][PDMON], prox_bonus);
-            if (verbose) {
-              printf("PDMON bonus %.2f for %s Pawn on %s\n", prox_bonus,
-                     color_to_str(c), sq_str);
-            }
-          }
-          // Pawn Distance to OPPonent heuristic: sum of harmonic distance of
-          // player's pieces to opp monarch
-          if (!square_eq(get_monarch(&p->board, opp_color(c)),
-                         INVALID_SQUARE)) {
-            float prox_bonus = h_dist(sq, get_monarch(&p->board, opp_color(c)));
-            update_float(&score[c][PDOPP], prox_bonus);
-            if (verbose) {
-              printf("PDMON bonus %.2f for %s Pawn on %s\n", prox_bonus,
-                     color_to_str(c), sq_str);
-            }
-          }
-
-          // PMID heuristic: Pawns should try to be close to the center of
-          // the board to maximize usefulness
-          update_float(&score[c][PMID], centrality);
-          if (verbose) {
-            printf("PMID bonus %d for %s Pawn on %s\n", centrality,
-                   color_to_str(c), sq_str);
-          }
-
-          // PBLOCK heuristic: number of potential jumps that are blocked by the
-          // pawn touch rule
-          int blocked_squares = 0;
-          cardinal_dir_t cardinals[] = {
-              cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
-              cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
-          for (int jump_dir = 0; jump_dir < (int)COUNT_OF(cardinals);
-               jump_dir++) {
-            square_t dest = take_cardinal_step(sq, cardinals[jump_dir]);
-            for (int adjacent_dir = 0; adjacent_dir < (int)COUNT_OF(cardinals);
-                 adjacent_dir++) {
-              square_t adjacent =
-                  take_cardinal_step(dest, cardinals[adjacent_dir]);
-              if (!square_eq(adjacent, sq) &&
-                  get_piece_at(&p->board, adjacent).typ == PAWN &&
-                  get_piece_at(&p->board, adjacent).color == c) {
-                blocked_squares++;
-                break;
-              }
-            }
-          }
-          update_int(&score[c][PBLOCK], blocked_squares);
-
-          // PISO heuristic: number of pawns that are not protected in any way
-          // by another pawn
-          if (blocked_squares == 0) {
-            update_int(&score[c][PISO], -1);
-          }
-
-          // PBOX heuristic: number of pawns in bounding box containing both
-          // monarchs
-          square_t white_monarch = get_monarch(&p->board, WHITE);
-          square_t black_monarch = get_monarch(&p->board, BLACK);
-          if (!square_eq(white_monarch, INVALID_SQUARE) &&
-              !square_eq(black_monarch, INVALID_SQUARE)) {
-            if ((rnk_of(sq) <= rnk_of(white_monarch) ||
-                 rnk_of(sq) <= rnk_of(black_monarch)) &&
-                (rnk_of(sq) >= rnk_of(white_monarch) ||
-                 rnk_of(sq) >= rnk_of(black_monarch)) &&
-                (fil_of(sq) <= fil_of(white_monarch) ||
-                 fil_of(sq) <= fil_of(black_monarch)) &&
-                (fil_of(sq) >= fil_of(white_monarch) ||
-                 fil_of(sq) >= fil_of(black_monarch))) {
-              update_int(&score[c][PBOX], 1);
-            }
-          }
-          break;
+      case MONARCH: {
+        // MFACE heuristic
+        float kface_bonus = mface(p, fil, rnk);
+        update_float(&score[c][MFACE], kface_bonus);
+        if (verbose) {
+          printf("MFACE bonus %.2f for %s Monarch on %s\n", kface_bonus,
+                  color_to_str(c), sq_str);
         }
-        case MONARCH: {
-          // MFACE heuristic
-          float kface_bonus = mface(p, fil, rnk);
-          update_float(&score[c][MFACE], kface_bonus);
-          if (verbose) {
-            printf("MFACE bonus %.2f for %s Monarch on %s\n", kface_bonus,
-                   color_to_str(c), sq_str);
-          }
 
-          // MCEDE heuristic
-          float penalty = mcede(p, fil, rnk);
-          update_float(&score[c][MCEDE], penalty);
-          if (verbose) {
-            printf("MCEDE penalty %.2f for %s Monarch on %s\n", penalty,
-                   color_to_str(c), sq_str);
-          }
-
-          // MMID heuristic
-          update_int(&score[c][MMID], centrality);
-          if (verbose) {
-            printf("MMID bonus %d for %s Monarch on %s\n", centrality,
-                   color_to_str(c), sq_str);
-          }
-
-          break;
+        // MCEDE heuristic
+        float penalty = mcede(p, fil, rnk);
+        update_float(&score[c][MCEDE], penalty);
+        if (verbose) {
+          printf("MCEDE penalty %.2f for %s Monarch on %s\n", penalty,
+                  color_to_str(c), sq_str);
         }
-        case INVALID:
-          break;
+
+        // MMID heuristic
+        update_int(&score[c][MMID], centrality);
+        if (verbose) {
+          printf("MMID bonus %d for %s Monarch on %s\n", centrality,
+                  color_to_str(c), sq_str);
+        }
+
+        break;
+      }
 
         default:
           tbassert(false, "Jose says: no way!\n");  // No way, Jose!
       }
-    }
   }
 
   // LASER_COVERAGE heuristic
