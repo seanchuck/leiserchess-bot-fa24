@@ -194,28 +194,28 @@ float laser_coverage(position_t* p, color_t color) {
 
   // TODO: make this uint8 with max 255
   uint8_t coverage_map[ARR_SIZE];
-  uint8_t avoid_map[ARR_SIZE];
+  // uint8_t avoid_map[ARR_SIZE];
 
   // initialization
   for (int i = 0; i < ARR_SIZE; ++i) {
     coverage_map[i] = UINT8_MAX;
-    avoid_map[i] = UINT8_MAX;
+    // avoid_map[i] = UINT8_MAX;
   }
 
   add_laser_path(p, color, coverage_map);
-  add_laser_path(p, color, avoid_map);
+  // add_laser_path(p, color, avoid_map);
 
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     move_t mv = get_move(moves[i]); 
 
-    if (mv.typ != MONARCH) {
-      if (mv.typ == EMPTY || 
-         (mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) || 
-         (mv.rot == NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX)) {
-        continue;
-      }
-    }  
+    // if (mv.typ != MONARCH) {
+    //   if (mv.typ == EMPTY || 
+    //      (mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) || 
+    //      (mv.rot == NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX)) {
+    //     continue;
+    //   }
+    // }  
     
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path
