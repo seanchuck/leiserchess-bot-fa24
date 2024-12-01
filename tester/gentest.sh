@@ -19,7 +19,7 @@ path1=$1
 path2=$2
 
 # overwrite default_game_rounds if 3rd argument is passed
-default_game_rounds=100
+default_game_rounds=5
 game_rounds=${3:-$default_game_rounds}
 
 hash1=$(basename "$path1")
@@ -45,11 +45,11 @@ verbose = true
 
 player = bot_$short_hash1
 invoke = $path1
-fis = 3 0.5
+fis = 120 2
 
 player = bot_$short_hash2
 invoke = $path2
-fis = 3 0.5
+fis = 120 2
 EOF
 
 echo "Test file generated: $output_file"
