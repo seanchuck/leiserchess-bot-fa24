@@ -194,7 +194,8 @@ float laser_coverage(position_t* p, color_t color) {
 
   float avoid_map[ARR_SIZE];
   add_laser_path(p, color, avoid_map);
-  int no_impact_multiplier = 0;
+  add_laser_path(p, color, coverage_map);
+
 
   // initialization
   for (int i = 0; i < ARR_SIZE; ++i) {
@@ -204,9 +205,8 @@ float laser_coverage(position_t* p, color_t color) {
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     move_t mv = get_move(moves[i]); 
-    if ((mv.rot != NO_ROT && !coverage_map[square_to_index(mv.from_sq)]) || 
-        (mv.rot == NO_ROT && !coverage_map[square_to_index(mv.from_sq)] && !coverage_map[square_to_index(mv.to_sq)])) {
-      no_impact_multiplier++;
+    if ((mv.rot != NO_ROT && !avoid_map[square_to_index(mv.from_sq)]) || 
+        (mv.rot == NO_ROT && !avoid_map[square_to_index(mv.from_sq)] && !avoid_map[square_to_index(mv.to_sq)])) {
       continue;
     }
 
@@ -222,14 +222,15 @@ float laser_coverage(position_t* p, color_t color) {
   // get square of opposing monarch
   square_t opp_monarch_sq = get_monarch(&p->board, opp_color(color));
   // if both monarchs are alive
-  if (get_piece_at(&p->board, monarch_sq).typ == MONARCH &&
-      get_piece_at(&p->board, opp_monarch_sq).typ == MONARCH) {
+  square_t black_monarch = get_monarch(&p->board, BLACK);
+  square_t white_monarch = get_monarch(&p->board, WHITE);
+  if (!is_invalid(black_monarch) && !is_invalid(white_monarch)) {
     // add in everything on board
     for (coord_t fil = 0; fil < BOARD_WIDTH; ++fil) {
       for (coord_t rnk = 0; rnk < BOARD_WIDTH; ++rnk) {
         square_t sq = square_of(fil, rnk);
         int index = square_to_index(sq);
-        coverage_map[index] += avoid_map[index] * no_impact_multiplier;
+        coverage_map[index] += avoid_map[index];
         if (coverage_map[index] < FLT_MAX) {
           tbassert(mult_dist(sq, opp_monarch_sq) > 0,
                    "mult_distance must be positive");

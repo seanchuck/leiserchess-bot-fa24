@@ -152,3 +152,7 @@ cardinal_dir_t reflect(cardinal_dir_t beam_dir, ordinal_dir_t pawn_ori) {
 bool square_in_bounds(square_t sq) { 
   return (sq.rank >= 0 && sq.rank < BOARD_WIDTH) && (sq.file >= 0 && sq.file < BOARD_WIDTH);
 }
+
+bool is_invalid(square_t sq) { 
+  return sq.file == -1 && sq.rank == -1;
+}
