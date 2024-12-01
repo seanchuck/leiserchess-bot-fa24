@@ -208,11 +208,15 @@ float laser_coverage(position_t* p, color_t color) {
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     move_t mv = get_move(moves[i]); 
-    if ((mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) || 
-        (mv.rot == NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX)) {
-      continue;
-    }
 
+    if (mv.typ != MONARCH) {
+      if (mv.typ == EMPTY || 
+         (mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) || 
+         (mv.rot == NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX)) {
+        continue;
+      }
+    }  
+    
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path
   }
