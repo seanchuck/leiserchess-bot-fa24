@@ -573,6 +573,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
 
       move_t mv = move_of(NO_ROT, sq, dest);
+      mv.typ = typ;
       sortable_move_list[move_count++] = make_sortable(mv);
 
       VERBOSE_LOG_MOVE(1, "After: %s\n",
@@ -618,6 +619,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
       // add move to possible move list
       move_t mv = move_of(NO_ROT, sq, dest);
+      mv.typ = typ;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
 
@@ -626,6 +628,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     for (int rot = 1; rot < NUM_ROT; ++rot) {
       tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
       move_t mv = move_of((rot_t)rot, sq, sq);
+      mv.typ = typ;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
@@ -636,6 +639,11 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     tbassert(get_piece_at(&p->board, monarch).typ == MONARCH,
              "Detected successful laser fire without monarch");
     move_t mv = move_of(NO_ROT, monarch, monarch);
+    // TODO check in on this... something might be wrong. run go depth 1. says there is a valid null move on the opening 
+    mv.typ = EMPTY; // SHOULD ONLY EVER BE EMPTY ON A NULL MOVE
+    // square_t target = fire_laser(p, color_to_move);
+    // printf("NULL %d target: %d %d\n", color_to_move, target.file, target.rank);
+    // if (mv.typ == EMPTY) printf("NULL: rot %d | file %d rank %d -> file %d rank %d\n", mv.rot, mv.from_sq.file, mv.from_sq.rank, mv.to_sq.file, mv.to_sq.rank);
     sortable_move_list[move_count++] = make_sortable(mv);
   }
 
