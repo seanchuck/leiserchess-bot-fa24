@@ -12,6 +12,8 @@
 #include "tbassert.h"
 #include "util.h"
 
+#define UINT8_MAX 255
+
 // -----------------------------------------------------------------------------
 // Evaluation
 // -----------------------------------------------------------------------------
@@ -146,9 +148,9 @@ float mcede(position_t* p, coord_t fil, coord_t rnk) {
 // laser_map : End result will be stored here. Every square on the
 //             path of the laser is marked with mark_mask.
 // mark_mask : What each square is marked with.
-void add_laser_path(position_t* p, color_t c, float* laser_map) {
+void add_laser_path(position_t* p, color_t c, uint8_t* laser_map) {
   laser_t laser = get_laser_origin(&p->board, c);
-  int length = 1;
+  uint8_t length = 1;
   while (!square_eq(laser.sq, INVALID_SQUARE) && !laser.is_hit) {
     square_t start = laser.sq;
     cardinal_dir_t dir = laser.beam_dir;
@@ -191,13 +193,13 @@ float laser_coverage(position_t* p, color_t color) {
   int i;
 
   // TODO: make this uint8 with max 255
-  float coverage_map[ARR_SIZE];
-  float avoid_map[ARR_SIZE];
+  uint8_t coverage_map[ARR_SIZE];
+  uint8_t avoid_map[ARR_SIZE];
 
   // initialization
   for (int i = 0; i < ARR_SIZE; ++i) {
-    coverage_map[i] = FLT_MAX;
-    avoid_map[i] = FLT_MAX;
+    coverage_map[i] = UINT8_MAX;
+    avoid_map[i] = UINT8_MAX;
   }
 
   add_laser_path(p, color, coverage_map);
@@ -206,8 +208,8 @@ float laser_coverage(position_t* p, color_t color) {
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     move_t mv = get_move(moves[i]); 
-    if ((mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] != FLT_MAX) || 
-        (mv.rot == NO_ROT && avoid_map[square_to_index(mv.from_sq)] != FLT_MAX && avoid_map[square_to_index(mv.to_sq)] != FLT_MAX)) {
+    if ((mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] != UINT8_MAX) || 
+        (mv.rot == NO_ROT && avoid_map[square_to_index(mv.from_sq)] != UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] != UINT8_MAX)) {
       continue;
     }
 
@@ -231,11 +233,11 @@ float laser_coverage(position_t* p, color_t color) {
       for (coord_t rnk = 0; rnk < BOARD_WIDTH; ++rnk) {
         square_t sq = square_of(fil, rnk);
         int index = square_to_index(sq);
-        if (coverage_map[index] < FLT_MAX) {
+        if (coverage_map[index] < UINT8_MAX) {
           tbassert(mult_dist(sq, opp_monarch_sq) > 0,
                    "mult_distance must be positive");
           result += (((manhattan_dist(monarch_sq, sq)) /
-                      (coverage_map[index]))) *
+                      ((float)coverage_map[index]))) *
                     mult_dist(sq, opp_monarch_sq);
         }
       }
