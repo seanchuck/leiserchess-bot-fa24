@@ -303,8 +303,34 @@ score_t eval(position_t* p, bool verbose) {
   ev_score_t score[2][NUM_HEURISTICS] = {0};
   char sq_str[MAX_CHARS_IN_MOVE];
 
-  for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
-    for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+  board_t board = p->board;
+
+  // PMATerial heuristic: Bonus for each Pawn
+  // do a pop count before adding in the monarchs
+  // int white_pawn_count = __builtin_popcountll(board.white_pawns);
+  // int black_pawn_count = __builtin_popcountll(board.black_pawns);
+  // update_int(&score[WHITE][PMAT], white_pawn_count);
+  // update_int(&score[BLACK][PMAT], black_pawn_count);
+
+  uint64_t black_pieces = board.black_pawns;
+  uint64_t white_pieces = board.white_pawns;
+  set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 1);
+  set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 1);
+  
+  // all pawns and monarchs on single board
+  uint64_t all_pieces = black_pieces | white_pieces;
+
+  // for (coord_t fil = 0; fil < BOARD_WIDTH; fil++) {
+  //   for (coord_t rnk = 0; rnk < BOARD_WIDTH; rnk++) {
+
+  while (all_pieces) {
+      uint64_t lsb = (all_pieces & -all_pieces); // index of first 1
+      int index = __builtin_ctzl(lsb);
+      all_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
+
+      int fil = file_from_board_index(index);
+      int rnk = rank_from_board_index(index);
+
       square_t sq = square_of(fil, rnk);
       piece_t piece = get_piece_at(&p->board, sq);
       color_t c = piece.color;
@@ -315,8 +341,8 @@ score_t eval(position_t* p, bool verbose) {
       int centrality = get_centrality(fil, rnk);
 
       switch (piece.typ) {
-        case EMPTY:
-          break;
+        // case EMPTY:
+        //   break;
         case PAWN: {
           // PMATerial heuristic: Bonus for each Pawn
           update_int(&score[c][PMAT], 1);
@@ -429,13 +455,12 @@ score_t eval(position_t* p, bool verbose) {
 
           break;
         }
-        case INVALID:
-          break;
+        // case INVALID:
+        //   break;
 
         default:
           tbassert(false, "Jose says: no way!\n");  // No way, Jose!
       }
-    }
   }
 
   // LASER_COVERAGE heuristic
