@@ -19,7 +19,7 @@ path1=$1
 path2=$2
 
 # overwrite default_game_rounds if 3rd argument is passed
-default_game_rounds=5
+default_game_rounds=4
 game_rounds=${3:-$default_game_rounds}
 
 hash1=$(basename "$path1")
@@ -38,7 +38,7 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 
 # Default test file configurations
 cat << EOF > "$output_file"
-cpus = 4
+cpus = 2
 game_rounds = $game_rounds
 adjudicate = 200
 verbose = true
