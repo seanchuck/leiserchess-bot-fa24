@@ -12,7 +12,7 @@
 #include "tbassert.h"
 #include "util.h"
 
-#define UINT8_MAX 255
+// #define UINT8_MAX 255
 
 // -----------------------------------------------------------------------------
 // Evaluation
