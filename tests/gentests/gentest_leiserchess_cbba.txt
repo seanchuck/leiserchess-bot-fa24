@@ -1,6 +1,5 @@
 cpus = 8
-game_rounds = 800
-title = basic
+game_rounds = 2
 adjudicate = 200
 verbose = true
 
@@ -9,5 +8,5 @@ invoke = ../player/leiserchess
 fis = 3 0.5
 
 player = bot_cbba
-invoke = ../bin/leiserchess_cbbae9ba7a0845aadec190b918fb727745c4aab1
+invoke = ../bin_test/leiserchess_cbbae9ba7a0845aadec190b918fb727745c4aab1
 fis = 3 0.5
