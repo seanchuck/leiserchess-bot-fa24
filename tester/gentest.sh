@@ -38,7 +38,7 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 
 # Default test file configurations
 cat << EOF > "$output_file"
-cpus = 16
+cpus = 4
 game_rounds = $game_rounds
 adjudicate = 200
 verbose = true
