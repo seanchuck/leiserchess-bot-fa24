@@ -16,7 +16,7 @@ for binary in "$BIN_DIR"/*; do
 
     # Run the gentest command and capture the output
     echo "Running gentest for $binary_name with 100 rounds..."
-    output=$(./gentest_fast.sh "$MAIN_BINARY" "$binary" 100)
+    output=$(./gentest.sh "$MAIN_BINARY" "$binary" 100)
 
     # Extract the relevant portions from output
     rank_elo=$(echo "$output" | awk '/Rank Name/{flag=1; next} /anchor:/{flag=0} flag' | grep -E '^\s+[0-9]')
