@@ -58,6 +58,30 @@ void set_val_in_bitmap(uint64_t *bitmap, square_t sq, char val) {
 
 // - -- -- -- - - --- -- -GENERAL BOARD FUNCTIONS -- -- - -- -- -- -- - --
 
+piece_t get_piece_at(const board_t* board, square_t sq) {
+  if (!square_in_bounds(sq))
+    return (piece_t){.typ=INVALID};
+
+  uint64_t pawns = board->black_pawns | board->white_pawns;
+  int is_pawn = get_val_in_bitmap(pawns, sq);
+  
+  int is_black_monarch = square_eq(sq, board->black_monarch.sq);
+  int is_white_monarch = square_eq(sq, board->white_monarch.sq);
+
+  if (!is_pawn && !is_black_monarch && !is_white_monarch) {
+    return (piece_t){.typ=EMPTY};
+  }
+  
+  if (is_pawn) {
+    color_t color = get_val_in_bitmap(board->black_pawns, sq); // 1 == BLACK
+    ordinal_dir_t ori = {.file_component = {.is_north = get_val_in_bitmap(board->north, sq)}, .rank_component = {.is_east = get_val_in_bitmap(board->east, sq)}};
+    return (piece_t){.color = color, .typ = PAWN, .pawn_ori = ori};
+  } else {
+    color_t color = is_black_monarch;
+    cardinal_dir_t ori = (square_eq(sq, board->black_monarch.sq)) ? board->black_monarch.dir : board->white_monarch.dir;
+    return (piece_t){.color = color, .typ = MONARCH, .monarch_ori = ori};
+  }
+}
 
 inline __attribute__((always_inline)) void set_piece_at(board_t* board, square_t sq, piece_t piece) {
   board->zob_key = toggle_piece(
