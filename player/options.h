@@ -97,7 +97,7 @@ static int_options iopts[] = {
     {"use_nmm", &USE_NMM, 1, 0, 1},
     {"detect_draws", &DETECT_DRAWS, 1, 0, 1},
     {"use_tt", &USE_TT, 1, 0, 1},
-    {"use_ob", &USE_OB, 1, 0, 1},
+    {"use_ob", &USE_OB, 0, 0, 1},
     {"trace_moves", &TRACE_MOVES, 0, 0, 1},
     {"nmoves_draw", &NMOVES_DRAW, 100, 1, 1000 * 1000},
     {"", NULL, 0, 0, 0}};
