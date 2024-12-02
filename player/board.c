@@ -74,7 +74,7 @@ piece_t get_piece_at(const board_t* board, square_t sq) {
     int is_white_monarch = square_eq(sq, board->white_monarch.sq);
     if (is_black_monarch || is_white_monarch) {
       color_t color = is_black_monarch;
-      cardinal_dir_t ori = (square_eq(sq, board->black_monarch.sq)) ? board->black_monarch.dir : board->white_monarch.dir;
+      cardinal_dir_t ori = (is_black_monarch) ? board->black_monarch.dir : board->white_monarch.dir;
       return (piece_t){.color = color, .typ = MONARCH, .monarch_ori = ori};
     } else {
       return (piece_t){.typ = EMPTY};
