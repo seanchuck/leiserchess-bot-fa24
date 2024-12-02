@@ -180,7 +180,8 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
 
   // Try using the move lookup table if our ply is less than the depth of the
   // table
-  if (p->ply < OPEN_BOOK_DEPTH && USE_OB) {
+  // if (p->ply < OPEN_BOOK_DEPTH && USE_OB) {
+  if (p->ply < OPEN_BOOK_DEPTH) {
     const char* lookup_best_move = try_lookup_table(p);
 
     // A best move from the lookup table was found. Return immediately!
