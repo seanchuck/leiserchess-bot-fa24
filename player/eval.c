@@ -208,17 +208,21 @@ float laser_coverage(position_t* p, color_t color) {
   // increment laser path for each possible move
   for (i = 0; i < num_moves; i++) {
     // keep in mind: monarch moves, pawn jumps
-    move_t mv = get_move(moves[i]); 
+    move_t mv = moves[i].mv; 
     
     // this should only print on null moves
     // if (mv.typ == EMPTY) printf("rot %d | file %d rank %d -> file %d rank %d\n", mv.rot, mv.from_sq.file, mv.from_sq.rank, mv.to_sq.file, mv.to_sq.rank);
 
     // pawn rotation, not in laser path
-    if (mv.typ == PAWN && mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) continue;
+    int is_pawn = get_val_in_bitmap(p->board.black_pawns | p->board.white_pawns, mv.from_sq);
+    int is_pawn2 = mv.typ == PAWN;
+    if (is_pawn != is_pawn2)
+      printf("ERROR: ip1: %d ip2: %d \n", is_pawn, is_pawn2);
+    if (is_pawn && mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) continue;
 
     // pawn move not to or from laser path (need to also check jumping over a pawn in the laser path)
     // NOTE: this doesnt cover jumping moves (tradeoff between speed and accuracy)
-    // if (mv.typ == PAWN && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX) continue;
+    if (is_pawn && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX) continue;
     
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path

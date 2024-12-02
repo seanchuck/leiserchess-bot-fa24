@@ -93,7 +93,7 @@ static score_t scout_search(searchNode* node, int depth,
   for (int mv_index = 0; mv_index < num_of_moves; mv_index++) {
     // Get the next move from the move list.
     int local_index = number_of_moves_evaluated++;
-    move_t mv = get_move(move_list[local_index]);
+    move_t mv = move_list[local_index].mv;
 
     if (TRACE_MOVES) {
       print_move_info(mv, node->ply, &node->position);
