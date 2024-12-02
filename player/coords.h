@@ -6,16 +6,16 @@
 // The current representation of a square is just the index into the padded
 // board representation
 
-typedef int coord_t;
+typedef int8_t coord_t;
 
 typedef struct {
-  int rank;
-  int file;
+  int8_t rank;
+  int8_t file;
 } square_t;
 
 typedef struct {
-  int row;
-  int col;
+  int8_t row;
+  int8_t col;
 } bit_t;
 
 // square_t may represent an invalid board coordinate. For example, if a
