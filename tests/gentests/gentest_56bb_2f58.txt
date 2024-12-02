@@ -1,0 +1,12 @@
+cpus = 2
+game_rounds = 4
+adjudicate = 200
+verbose = true
+
+player = bot_56bb
+invoke = ../bin/leiserchess_56bbd1882d152ec3a5779726a5a9e5441d2cf1d6
+fis = 120 2
+
+player = bot_2f58
+invoke = ../bin/leiserchess_2f584acf66e5ca65ba5f4eef96a139a6e8c6e70e
+fis = 120 2

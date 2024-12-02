@@ -1,6 +1,7 @@
 player/*.o
 player/*.d
 player/leiserchess
+player/perf.data
 player/*log.awsrun/
 
 autotester/*.class
