@@ -318,10 +318,10 @@ score_t eval(position_t* p, bool verbose) {
 
   // PMATerial heuristic: Bonus for each Pawn
   // do a pop count before adding in the monarchs
-  // int white_pawn_count = __builtin_popcountll(board.white_pawns);
-  // int black_pawn_count = __builtin_popcountll(board.black_pawns);
-  // update_int(&score[WHITE][PMAT], white_pawn_count);
-  // update_int(&score[BLACK][PMAT], black_pawn_count);
+  int white_pawn_count = __builtin_popcountll(board.white_pawns);
+  int black_pawn_count = __builtin_popcountll(board.black_pawns);
+  update_int(&score[WHITE][PMAT], white_pawn_count);
+  update_int(&score[BLACK][PMAT], black_pawn_count);
 
   uint64_t black_pieces = board.black_pawns;
   uint64_t white_pieces = board.white_pawns;
@@ -356,11 +356,11 @@ score_t eval(position_t* p, bool verbose) {
     switch (typ) {
       case PAWN: {
         // PMATerial heuristic: Bonus for each Pawn
-        update_int(&score[c][PMAT], 1);
-        if (verbose) {
-          printf("PMATerial bonus for %s Pawn on %s\n", color_to_str(c),
-                  sq_str);
-        }
+        // update_int(&score[c][PMAT], 1);
+        // if (verbose) {
+        //   printf("PMATerial bonus for %s Pawn on %s\n", color_to_str(c),
+        //           sq_str);
+        // }
 
         // Pawn Distance to MONarch heuristic: sum of harmonic distance of
         // player's pieces to their monarch
