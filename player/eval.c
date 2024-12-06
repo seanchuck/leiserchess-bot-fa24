@@ -215,9 +215,6 @@ float laser_coverage(position_t* p, color_t color) {
 
     // pawn rotation, not in laser path
     int is_pawn = get_val_in_bitmap(p->board.black_pawns | p->board.white_pawns, mv.from_sq);
-    int is_pawn2 = mv.typ == PAWN;
-    if (is_pawn != is_pawn2)
-      printf("ERROR: ip1: %d ip2: %d \n", is_pawn, is_pawn2);
     if (is_pawn && mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) continue;
 
     // pawn move not to or from laser path (need to also check jumping over a pawn in the laser path)
