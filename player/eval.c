@@ -203,6 +203,7 @@ float laser_coverage(position_t* p, color_t color) {
   }
 
   add_laser_path(p, color, coverage_map);
+  //  TODO: copy coverage_map to avoid_map instead of recomputing the same path?
   add_laser_path(p, color, avoid_map);
 
   // increment laser path for each possible move
