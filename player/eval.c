@@ -192,7 +192,7 @@ float laser_coverage(position_t* p, color_t color) {
   int num_moves = generate_all_with_color(p, moves, color);
   int i;
 
-  // TODO: make this uint8 with max 255
+  // board is size 64, so these vals will never exceed 255
   uint8_t coverage_map[ARR_SIZE];
   uint8_t avoid_map[ARR_SIZE];
 
