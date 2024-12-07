@@ -291,12 +291,24 @@ float laser_coverage(position_t* p, color_t color) {
   return result;
 }
 
+// note, this is symmetric
+// maybe reorganize to not include duplicates? might reduce cache misses
+float h_dists[] = {
+  2.0, 1.5, 1.333333, 1.25, 1.2, 1.166667, 1.142857, 1.125, 
+  1.5, 1.0, 0.833333, 0.75, 0.7, 0.666667, 0.642857, 0.625, 
+  1.333333, 0.833333, 0.666667, 0.583333, 0.533333, 0.5, 0.47619, 0.458333, 
+  1.25, 0.75, 0.583333, 0.5, 0.45, 0.416667, 0.392857, 0.375, 
+  1.2, 0.7, 0.533333, 0.45, 0.4, 0.366667, 0.342857, 0.325, 
+  1.166667, 0.666667, 0.5, 0.416667, 0.366667, 0.333333, 0.309524, 0.291667, 
+  1.142857, 0.642857, 0.47619, 0.392857, 0.342857, 0.309524, 0.285714, 0.267857, 
+  1.125, 0.625, 0.458333, 0.375, 0.325, 0.291667, 0.267857, 0.25, 
+};
+
 // Harmonic-ish distance: 1/(|dx|+1) + 1/(|dy|+1)
 float h_dist(square_t a, square_t b) {
   int delta_fil = abs(fil_of(a) - fil_of(b));
   int delta_rnk = abs(rnk_of(a) - rnk_of(b));
-  float x = (1.0 / (delta_fil + 1)) + (1.0 / (delta_rnk + 1));
-  return x;
+  return h_dists[delta_rnk*BOARD_WIDTH+delta_fil];
 }
 
 int get_centrality(coord_t fil, coord_t rnk) {
