@@ -113,11 +113,13 @@ square_t fire_laser(const position_t* p, color_t c) {
 uint64_t ordinal_oob_masks[] = {0x007F7F7F7F7F7F7F, 0x00FEFEFEFEFEFEFE, 0xFEFEFEFEFEFEFE00, 0x7F7F7F7F7F7F7F00};
 int ordinal_shift[] = {9,7,9,7};
 // file, rank
-int revert_dir_deltas[4][2] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
+int revert_ord_dir_deltas[4][2] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
 
 // IDX: N, E, S, W
-uint64_t cardinal_oob_masks[] = {};
-int cardinal_shift[] = {};
+uint64_t cardinal_oob_masks[] = {0x3F3F3F3F3F3F3F3F, 0x0000FFFFFFFFFFFF, 0xFCFCFCFCFCFCFCFC, 0xFFFFFFFFFFFF0000};
+int cardinal_shift[] = {1, 8, 1, 8};
+// file, rank
+int revert_card_dir_deltas[4][2] = {{0, -1}, {-1, 0}, {0, 1}, {1, 0}};
 
 // Generate all moves from position p.  Returns number of moves.
 //
@@ -139,7 +141,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   uint64_t valid_move_squares = ~(white_pieces | black_pieces);
 
-  // uint64_t player_pawns = (color_to_move == BLACK) ? black_pawns : white_pawns;
+  uint64_t player_pawns = (color_to_move == BLACK) ? black_pawns : white_pawns;
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
   uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
   monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
@@ -156,7 +158,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   // ORDINAL MOVES
 
-  // EAST-RELATED
+  // EAST-RELATED (LEFT SHIFT)
   for (int dir_idx = 0; dir_idx < 2; dir_idx++) {
     uint64_t can_move_pieces = player_pieces & ordinal_oob_masks[dir_idx];
     uint64_t moved_pieces = (can_move_pieces << ordinal_shift[dir_idx]) & valid_move_squares;
@@ -169,7 +171,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int fil = file_from_board_index(dest_idx);
       int rnk = rank_from_board_index(dest_idx);
       square_t dest_sq = square_of(fil, rnk);
-      square_t source_sq = square_of(fil+revert_dir_deltas[dir_idx][0], rnk+revert_dir_deltas[dir_idx][1]);
+      square_t source_sq = square_of(fil+revert_ord_dir_deltas[dir_idx][0], rnk+revert_ord_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
       mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
@@ -177,7 +179,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     }
   }
 
-  // WEST-RELATED
+  // WEST-RELATED (RIGHT SHIFT)
   for (int dir_idx = 2; dir_idx < 4; dir_idx++) {
     uint64_t can_move_pieces = player_pieces & ordinal_oob_masks[dir_idx];
     uint64_t moved_pieces = (can_move_pieces >> ordinal_shift[dir_idx]) & valid_move_squares;
@@ -190,7 +192,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int fil = file_from_board_index(dest_idx);
       int rnk = rank_from_board_index(dest_idx);
       square_t dest_sq = square_of(fil, rnk);
-      square_t source_sq = square_of(fil+revert_dir_deltas[dir_idx][0], rnk+revert_dir_deltas[dir_idx][1]);
+      square_t source_sq = square_of(fil+revert_ord_dir_deltas[dir_idx][0], rnk+revert_ord_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
       mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
@@ -198,6 +200,104 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     }
   }
 
+  // CARDINAL MOVES
+
+  // N AND E (LEFT SHIFT)
+  for (int dir_idx = 0; dir_idx < 2; dir_idx++) {
+    uint64_t can_move_pieces = player_pawns & cardinal_oob_masks[dir_idx];
+    uint64_t jumped_pieces = (can_move_pieces << cardinal_shift[dir_idx]) & other_pawns;
+    
+    // cannot end up next to opp pawn
+    uint64_t adj_to_other_pawns;
+    if (dir_idx == 0) {
+      adj_to_other_pawns = 
+        (other_pawns << cardinal_shift[1]) | 
+        (other_pawns >> cardinal_shift[2]) | 
+        (other_pawns >> cardinal_shift[3]);
+    } 
+    else {
+      adj_to_other_pawns = 
+      (other_pawns << cardinal_shift[0]) | 
+      (other_pawns >> cardinal_shift[2]) | 
+      (other_pawns >> cardinal_shift[3]);
+    }
+
+    uint64_t moved_pieces = (jumped_pieces << cardinal_shift[dir_idx]) & valid_move_squares & ~adj_to_other_pawns;
+
+    while (moved_pieces) {
+      uint64_t lsb = (moved_pieces & -moved_pieces); // index of first 1
+      int dest_idx = __builtin_ctzll(lsb);
+      moved_pieces &= ~((uint64_t)1 << dest_idx); // clear the bit so it is not searched again
+
+      int fil = file_from_board_index(dest_idx);
+      int rnk = rank_from_board_index(dest_idx);
+      square_t dest_sq = square_of(fil, rnk);
+      square_t source_sq = square_of(fil+2*revert_ord_dir_deltas[dir_idx][0], rnk+2*revert_ord_dir_deltas[dir_idx][1]);
+
+      move_t mv = move_of(NO_ROT, source_sq, dest_sq);
+      mv.typ = PAWN;
+      sortable_move_list[move_count++] = make_sortable(mv);
+    }
+  }
+
+  // S AND W (RIGHT SHIFT)
+  for (int dir_idx = 2; dir_idx < 4; dir_idx++) {
+    uint64_t can_move_pieces = player_pawns & cardinal_oob_masks[dir_idx];
+    uint64_t jumped_pieces = (can_move_pieces >> cardinal_shift[dir_idx]) & other_pawns;
+    
+    // cannot end up next to opp pawn
+    uint64_t adj_to_other_pawns;
+    if (dir_idx == 2) {
+      adj_to_other_pawns = 
+        (other_pawns << cardinal_shift[0]) | 
+        (other_pawns << cardinal_shift[1]) | 
+        (other_pawns >> cardinal_shift[3]);
+    } 
+    else {
+      adj_to_other_pawns = 
+      (other_pawns << cardinal_shift[0]) | 
+      (other_pawns << cardinal_shift[1]) | 
+      (other_pawns >> cardinal_shift[2]);
+    }
+
+    uint64_t moved_pieces = (jumped_pieces >> cardinal_shift[dir_idx]) & valid_move_squares & ~adj_to_other_pawns;
+
+    while (moved_pieces) {
+      uint64_t lsb = (moved_pieces & -moved_pieces); // index of first 1
+      int dest_idx = __builtin_ctzll(lsb);
+      moved_pieces &= ~((uint64_t)1 << dest_idx); // clear the bit so it is not searched again
+
+      int fil = file_from_board_index(dest_idx);
+      int rnk = rank_from_board_index(dest_idx);
+      square_t dest_sq = square_of(fil, rnk);
+      square_t source_sq = square_of(fil+2*revert_card_dir_deltas[dir_idx][0], rnk+2*revert_card_dir_deltas[dir_idx][1]);
+
+      move_t mv = move_of(NO_ROT, source_sq, dest_sq);
+      mv.typ = PAWN;
+      sortable_move_list[move_count++] = make_sortable(mv);
+    }
+  }
+
+  // ROTATIONS
+  // while (player_pieces) {
+  //   uint64_t lsb = (player_pieces & -player_pieces); // index of first 1
+  //   int index = __builtin_ctzl(lsb);
+  //   player_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
+
+  //   // column-major order; this fil and rnk based on the 8x8 board
+  //   int fil = file_from_board_index(index);
+  //   int rnk = rank_from_board_index(index);
+  //   square_t sq = square_of(fil, rnk);
+
+  //   ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
+
+  //   for (int rot = 1; rot < NUM_ROT; ++rot) {
+  //     tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
+  //     move_t mv = move_of((rot_t)rot, sq, sq);
+  //     mv.typ = typ;
+  //     sortable_move_list[move_count++] = make_sortable(mv);
+  //   }
+  // }
 
   while (player_pieces) {
     uint64_t lsb = (player_pieces & -player_pieces); // index of first 1
