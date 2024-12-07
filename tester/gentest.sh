@@ -1,6 +1,11 @@
 #!/bin/bash
 
+#-------------------------------------
+# DEFAULTS: 50 GAME ROUNDS ON FIS 5 1
+#-------------------------------------
+
 # Usage: ./gentest.sh <path_to_binary_1> <path_to_binary_2> [game_rounds]
+
 
 # Example: ./gentest.sh ../bin/leiserchess_abcd ../bin/leiserchess_1234 50
 #

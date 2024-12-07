@@ -1,13 +1,13 @@
-cpus = 1
+cpus = 2
 game_rounds = 15
 title = basic
 adjudicate = 200
 verbose = true
 
-player = normal
-invoke = ../player/leiserchess_normal
-fis = 10 1
+player = ref0
+invoke = ../bin/leiserchess_sean_ref0
+fis = 3 0.5
 
-player = inline
-invoke = ../player/leiserchess_inline
-fis = 10 1
+player = beta
+invoke = ../bin/leiserchess_sean_beta
+fis = 3 0.5
