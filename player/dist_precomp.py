@@ -10,16 +10,17 @@ BOARD_WIDTH = 8
 #   return x;
 # }
 
-print("float mult_dists[] = {")
-for df in range(BOARD_WIDTH):
-  print_str = "  "
-  for dr in range(BOARD_WIDTH):
-    calc = (1 / (df + 1)) * (1 / (dr + 1))
-    calc = round(calc, 6)
-    print_str += f"{calc}, "
-  print(print_str)
-print("};")
+# print("float mult_dists[] = {")
+# for df in range(BOARD_WIDTH):
+#   print_str = "  "
+#   for dr in range(BOARD_WIDTH):
+#     calc = (1 / (df + 1)) * (1 / (dr + 1))
+#     calc = round(calc, 6)
+#     print_str += f"{calc}, "
+#   print(print_str)
+# print("};")
   
+
 
 # if (get_piece_at(&p->board, opp_monarch_sq).typ == MONARCH) {
 #     coord_t rnk = -1;
@@ -46,5 +47,49 @@ print("};")
 #     }
 #   }
 
-for fil in range(1):
-  pass
+print("float edge_mult_dists[] = {")
+for fil in range(BOARD_WIDTH):
+  print_str = "  "
+  for rnk in range(BOARD_WIDTH):
+    res = 0
+    
+    ernk = -1
+    for efil in range(-1, BOARD_WIDTH+1):
+      delta_fil = abs(fil - efil)
+      delta_rnk = abs(rnk - ernk)
+      if (delta_fil == 0 and delta_rnk == 0):
+        res += 2
+      else: 
+        res += (1 / (delta_fil + 1)) * (1 / (delta_rnk + 1))
+
+    ernk = BOARD_WIDTH
+    for efil in range(-1, BOARD_WIDTH+1):
+      delta_fil = abs(fil - efil)
+      delta_rnk = abs(rnk - ernk)
+      if (delta_fil == 0 and delta_rnk == 0):
+        res += 2
+      else: 
+        res += (1 / (delta_fil + 1)) * (1 / (delta_rnk + 1))
+
+    efil = -1
+    for ernk in range(0, BOARD_WIDTH):
+      delta_fil = abs(fil - efil)
+      delta_rnk = abs(rnk - ernk)
+      if (delta_fil == 0 and delta_rnk == 0):
+        res += 2
+      else: 
+        res += (1 / (delta_fil + 1)) * (1 / (delta_rnk + 1))
+
+    efil = BOARD_WIDTH
+    for ernk in range(0, BOARD_WIDTH):
+      delta_fil = abs(fil - efil)
+      delta_rnk = abs(rnk - ernk)
+      if (delta_fil == 0 and delta_rnk == 0):
+        res += 2
+      else: 
+        res += (1 / (delta_fil + 1)) * (1 / (delta_rnk + 1))
+
+    res = round(res, 6)
+    print_str += f"{res}, "
+  print(print_str)
+print("};")

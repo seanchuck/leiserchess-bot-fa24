@@ -171,6 +171,7 @@ void add_laser_path(position_t* p, color_t c, uint8_t* laser_map) {
 
 // (0,0 is 2 instead 1 because of special case)
 // note, this is symmetric
+// maybe reorganize to not include duplicates? might reduce cache misses
 float mult_dists[] = {
   2.0, 0.5, 0.333333, 0.25, 0.2, 0.166667, 0.142857, 0.125, 
   0.5, 0.25, 0.166667, 0.125, 0.1, 0.083333, 0.071429, 0.0625, 
@@ -194,6 +195,20 @@ int manhattan_dist(square_t a, square_t b) {
   int delta_rnk = abs(rnk_of(a) - rnk_of(b));
   return delta_fil + delta_rnk;
 }
+
+// precomputed for off-board weights
+// 4-symmetric (corners)
+// maybe reorganize to not include duplicates? might reduce cache misses
+float edge_mult_dists[] = {
+  3.695282, 3.415856, 3.31429, 3.278029, 3.278029, 3.31429, 3.415856, 3.695282, 
+  3.415856, 3.045188, 2.899972, 2.845159, 2.845159, 2.899972, 3.045188, 3.415856, 
+  3.31429, 2.899972, 2.734099, 2.670556, 2.670556, 2.734099, 2.899972, 3.31429, 
+  3.278029, 2.845159, 2.670556, 2.603333, 2.603333, 2.670556, 2.845159, 3.278029, 
+  3.278029, 2.845159, 2.670556, 2.603333, 2.603333, 2.670556, 2.845159, 3.278029, 
+  3.31429, 2.899972, 2.734099, 2.670556, 2.670556, 2.734099, 2.899972, 3.31429, 
+  3.415856, 3.045188, 2.899972, 2.845159, 2.845159, 2.899972, 3.045188, 3.415856, 
+  3.695282, 3.415856, 3.31429, 3.278029, 3.278029, 3.31429, 3.415856, 3.695282, 
+};
 
 float laser_coverage(position_t* p, color_t color) {
   position_t np;
@@ -264,30 +279,13 @@ float laser_coverage(position_t* p, color_t color) {
 
   // add in off-board weights
   // add in top row
-  // CAN PRECOMPUTE ALL OF THIS
+  // PRECOMPUTED ABOVE
+  // when is this conditional not true?
   if (get_piece_at(&p->board, opp_monarch_sq).typ == MONARCH) {
-    coord_t rnk = -1;
-    coord_t fil;
-    for (fil = -1; fil < BOARD_WIDTH + 1; fil++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
-    // add in bottom row
-    rnk = BOARD_WIDTH;
-    for (fil = -1; fil < BOARD_WIDTH + 1; fil++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
-
-    // add in left col (minus top and bottom)
-    fil = -1;
-    for (rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
-
-    // add in right col (minus top and bottom)
-    fil = BOARD_WIDTH;
-    for (rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
+    int8_t file = fil_of(opp_monarch_sq);
+    int8_t rank = rnk_of(opp_monarch_sq);
+    // maybe take min to reduce cache misses? (only access top left corner)
+    result += edge_mult_dists[rank*BOARD_WIDTH+file];
   }
 
   return result;
