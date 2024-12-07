@@ -169,14 +169,23 @@ void add_laser_path(position_t* p, color_t c, uint8_t* laser_map) {
   }
 }
 
+// (0,0 is 2 instead 1 because of special case)
+// note, this is symmetric
+float mult_dists[] = {
+  2.0, 0.5, 0.333333, 0.25, 0.2, 0.166667, 0.142857, 0.125, 
+  0.5, 0.25, 0.166667, 0.125, 0.1, 0.083333, 0.071429, 0.0625, 
+  0.333333, 0.166667, 0.111111, 0.083333, 0.066667, 0.055556, 0.047619, 0.041667, 
+  0.25, 0.125, 0.083333, 0.0625, 0.05, 0.041667, 0.035714, 0.03125, 
+  0.2, 0.1, 0.066667, 0.05, 0.04, 0.033333, 0.028571, 0.025, 
+  0.166667, 0.083333, 0.055556, 0.041667, 0.033333, 0.027778, 0.02381, 0.020833, 
+  0.142857, 0.071429, 0.047619, 0.035714, 0.028571, 0.02381, 0.020408, 0.017857, 
+  0.125, 0.0625, 0.041667, 0.03125, 0.025, 0.020833, 0.017857, 0.015625, 
+};
+
 float mult_dist(square_t a, square_t b) {
-  float delta_fil = abs(fil_of(a) - fil_of(b));
-  float delta_rnk = abs(rnk_of(a) - rnk_of(b));
-  if (delta_fil == 0 && delta_rnk == 0) {
-    return 2;
-  }
-  float x = (1 / (delta_fil + 1)) * (1 / (delta_rnk + 1));
-  return x;
+  int delta_fil = abs(fil_of(a) - fil_of(b));
+  int delta_rnk = abs(rnk_of(a) - rnk_of(b));
+  return mult_dists[delta_rnk*BOARD_WIDTH+delta_fil];
 }
 
 // Manhattan distance
@@ -255,6 +264,7 @@ float laser_coverage(position_t* p, color_t color) {
 
   // add in off-board weights
   // add in top row
+  // CAN PRECOMPUTE ALL OF THIS
   if (get_piece_at(&p->board, opp_monarch_sq).typ == MONARCH) {
     coord_t rnk = -1;
     coord_t fil;
