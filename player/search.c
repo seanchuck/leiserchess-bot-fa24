@@ -256,14 +256,14 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
 
     // TODO: probably restore this
 
-    // #if !DET
-    //   for (int i = 0; i < num_of_moves; i++) {
-    //     int r = myrand() % num_of_moves;
-    //     sortable_move_t tmp = move_list[i];
-    //     move_list[i] = move_list[r];
-    //     move_list[r] = tmp;
-    //   }
-    // #endif
+    #if !DET
+      for (int i = 0; i < num_of_moves; i++) {
+        int r = myrand() % num_of_moves;
+        sortable_move_t tmp = move_list[i];
+        move_list[i] = move_list[r];
+        move_list[r] = tmp;
+      }
+    #endif
   }
 
   searchNode rootNode;
