@@ -1,14 +1,14 @@
-cpus = 3
-game_rounds = 24
+cpus = 2
+game_rounds = 20
 title = basic
-adjudicate = 200
-verbose = true
+adjudicate = 400
+verbose = false
 
-player = prelaser
-invoke = ../bin/leiserchess_prelaser
-fis = 3 0.5
+player = before_precomp_dist
+invoke = ../player/leiserchess_before_precomp_dist
+fis = 10 1
 
-player = postlaser
+player = now
 invoke = ../player/leiserchess
-fis = 3 0.5
+fis = 10 1
 

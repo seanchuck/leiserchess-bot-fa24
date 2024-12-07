@@ -3,10 +3,10 @@ game_rounds = 10
 title = basic
 adjudicate = 400
 
-player = player_1
-invoke = ../player/leiserchess
-depth = 1
+player = before_precomp_dist
+invoke = ../player/leiserchess_before_precomp_dist
+depth = 5
 
-player = player_2
+player = now
 invoke = ../player/leiserchess
-depth = 3
+depth = 5
