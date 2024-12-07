@@ -139,7 +139,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   uint64_t valid_move_squares = ~(white_pieces | black_pieces);
 
-  uint64_t player_pawns = (color_to_move == BLACK) ? black_pawns : white_pawns;
+  // uint64_t player_pawns = (color_to_move == BLACK) ? black_pawns : white_pawns;
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
   uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
   monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
@@ -172,7 +172,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       square_t source_sq = square_of(fil+revert_dir_deltas[dir_idx][0], rnk+revert_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
-      mv.typ = get_val_in_bitmap(player_pawns, source_sq) == 1 ? PAWN : MONARCH;
+      mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
@@ -193,7 +193,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       square_t source_sq = square_of(fil+revert_dir_deltas[dir_idx][0], rnk+revert_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
-      mv.typ = get_val_in_bitmap(player_pawns, source_sq) == 1 ? PAWN : MONARCH;
+      mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
