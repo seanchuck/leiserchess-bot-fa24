@@ -249,13 +249,12 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
   // hopefully, more than we will need
   static sortable_move_t move_list[MAX_NUM_MOVES];
 
+  // we are at depth 1; generate all possible moves
   if (depth == 1) {
-    // we are at depth 1; generate all possible moves
     num_of_moves = generate_all(p, move_list);
     // shuffle the list of moves
 
     // TODO: probably restore this
-
     #if !DET
       for (int i = 0; i < num_of_moves; i++) {
         int r = myrand() % num_of_moves;
@@ -278,6 +277,8 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
 
   score_t score;
 
+  // iterate over all moves
+  // TODO: YOUNG SIBLINGS WAIT HERE
   for (int mv_index = 0; mv_index < num_of_moves; mv_index++) {
     move_t mv = get_move(move_list[mv_index]);
 
@@ -291,6 +292,7 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
     execute_turn(&(rootNode.position), &(next_node.position), mv, false);
     victims_t x = next_node.position.victims;
 
+    // perform intitial checks on the move: illegal, end_game, or draw
     if (is_ILLEGAL(x)) {
       continue;  // not a legal move
     }
@@ -308,6 +310,7 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
       goto scored;
     }
 
+    // Perform the actual search to get the score for this move
     if (mv_index == 0 || rootNode.depth == 1) {
       // We guess that the first move is the principal variation
       score = -searchPV(&next_node, rootNode.depth - 1, node_count_serial);
@@ -317,6 +320,8 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
         return 0;
       }
     } else {
+      // scout (zero-window) search the rest of the nodes, ensuring they 
+      // are worse than the current alpha from the first move
       score = -scout_search(&next_node, rootNode.depth - 1, node_count_serial);
 
       // Check if we should abort due to time control.
@@ -324,7 +329,8 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
         return 0;
       }
 
-      // If its score exceeds the current best score,
+      // If the scout is better than the current alpha, perform a full
+      // PV search to get the actual value
       if (score > rootNode.alpha) {
         score = -searchPV(&next_node, rootNode.depth - 1, node_count_serial);
         // Check if we should abort due to time control.
