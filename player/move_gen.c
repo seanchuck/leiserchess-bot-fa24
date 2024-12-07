@@ -109,8 +109,15 @@ square_t fire_laser(const position_t* p, color_t c) {
   return laser.sq;
 }
 
-// uint64_t ordinal_oob_masks = {};
-// uint64_t cardinal_oob_masks = {};
+// IDX: NE, SE, SW, NE
+uint64_t ordinal_oob_masks[] = {0x007F7F7F7F7F7F7F, 0x00FEFEFEFEFEFEFE, 0xFEFEFEFEFEFEFE00, 0x7F7F7F7F7F7F7F00};
+int ordinal_shift[] = {9,7,9,7};
+// file, rank
+int revert_dir_deltas[4][2] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
+
+// IDX: N, E, S, W
+uint64_t cardinal_oob_masks[] = {};
+int cardinal_shift[] = {};
 
 // Generate all moves from position p.  Returns number of moves.
 //
@@ -130,23 +137,65 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
   set_val_in_bitmap(&black_pieces, board.black_monarch.sq, 1);
   set_val_in_bitmap(&white_pieces, board.white_monarch.sq, 1);
 
+  uint64_t valid_move_squares = ~(white_pieces | black_pieces);
+
+  uint64_t player_pawns = (color_to_move == BLACK) ? black_pawns : white_pawns;
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
   uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
   monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
 
-  // directions -- > move diagonally
-  ordinal_dir_t valid_moves[] = {
-      make_ordinal(NORTH, WEST), make_ordinal(NORTH, EAST),
-      make_ordinal(SOUTH, EAST), make_ordinal(SOUTH, WEST)};
+  // // directions -- > move diagonally
+  // ordinal_dir_t valid_moves[] = {
+  //     make_ordinal(NORTH, WEST), make_ordinal(NORTH, EAST),
+  //     make_ordinal(SOUTH, EAST), make_ordinal(SOUTH, WEST)};
 
   cardinal_dir_t cardinals[] = {
             cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
             cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
 
+
   // ORDINAL MOVES
 
+  // EAST-RELATED
   for (int dir_idx = 0; dir_idx < 2; dir_idx++) {
-    uint64_t can_move_pawns = 
+    uint64_t can_move_pieces = player_pieces & ordinal_oob_masks[dir_idx];
+    uint64_t moved_pieces = (can_move_pieces << ordinal_shift[dir_idx]) & valid_move_squares;
+
+    while (moved_pieces) {
+      uint64_t lsb = (moved_pieces & -moved_pieces); // index of first 1
+      int dest_idx = __builtin_ctzll(lsb);
+      moved_pieces &= ~((uint64_t)1 << dest_idx); // clear the bit so it is not searched again
+
+      int fil = file_from_board_index(dest_idx);
+      int rnk = rank_from_board_index(dest_idx);
+      square_t dest_sq = square_of(fil, rnk);
+      square_t source_sq = square_of(fil+revert_dir_deltas[dir_idx][0], rnk+revert_dir_deltas[dir_idx][1]);
+
+      move_t mv = move_of(NO_ROT, source_sq, dest_sq);
+      mv.typ = get_val_in_bitmap(player_pawns, source_sq) == 1 ? PAWN : MONARCH;
+      sortable_move_list[move_count++] = make_sortable(mv);
+    }
+  }
+
+  // WEST-RELATED
+  for (int dir_idx = 2; dir_idx < 4; dir_idx++) {
+    uint64_t can_move_pieces = player_pieces & ordinal_oob_masks[dir_idx];
+    uint64_t moved_pieces = (can_move_pieces >> ordinal_shift[dir_idx]) & valid_move_squares;
+
+    while (moved_pieces) {
+      uint64_t lsb = (moved_pieces & -moved_pieces); // index of first 1
+      int dest_idx = __builtin_ctzll(lsb);
+      moved_pieces &= ~((uint64_t)1 << dest_idx); // clear the bit so it is not searched again
+
+      int fil = file_from_board_index(dest_idx);
+      int rnk = rank_from_board_index(dest_idx);
+      square_t dest_sq = square_of(fil, rnk);
+      square_t source_sq = square_of(fil+revert_dir_deltas[dir_idx][0], rnk+revert_dir_deltas[dir_idx][1]);
+
+      move_t mv = move_of(NO_ROT, source_sq, dest_sq);
+      mv.typ = get_val_in_bitmap(player_pawns, source_sq) == 1 ? PAWN : MONARCH;
+      sortable_move_list[move_count++] = make_sortable(mv);
+    }
   }
 
 
@@ -162,29 +211,29 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
     ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
     
-    // iterate over ordinal moves
-    for (int d = 0; d < 4; d++) {
-      ordinal_dir_t dir = valid_moves[d];
-      square_t dest = take_ordinal_step(sq, dir);
+    // // iterate over ordinal moves
+    // for (int d = 0; d < 4; d++) {
+    //   ordinal_dir_t dir = valid_moves[d];
+    //   square_t dest = take_ordinal_step(sq, dir);
 
-      // check if destination square is in-bounds and open
-      // if ((!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
-      //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 1 \n");
+    //   // check if destination square is in-bounds and open
+    //   // if ((!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
+    //   //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 1 \n");
 
-      if (!square_in_bounds(dest) || get_val_in_bitmap(black_pieces, dest) || 
-          get_val_in_bitmap(white_pieces, dest)) 
-          continue;
+    //   if (!square_in_bounds(dest) || get_val_in_bitmap(black_pieces, dest) || 
+    //       get_val_in_bitmap(white_pieces, dest)) 
+    //       continue;
 
-      VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
-      tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
+    //   VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
+    //   tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
 
-      move_t mv = move_of(NO_ROT, sq, dest);
-      mv.typ = typ;
-      sortable_move_list[move_count++] = make_sortable(mv);
+    //   move_t mv = move_of(NO_ROT, sq, dest);
+    //   mv.typ = typ;
+    //   sortable_move_list[move_count++] = make_sortable(mv);
 
-      VERBOSE_LOG_MOVE(1, "After: %s\n",
-                        get_move(sortable_move_list[move_count - 1]));
-    }
+    //   VERBOSE_LOG_MOVE(1, "After: %s\n",
+    //                     get_move(sortable_move_list[move_count - 1]));
+    // }
     
     // iterate over cardinal moves (jumps)
     for (int d = 0; d < 4; d++) {
