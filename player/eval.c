@@ -169,14 +169,24 @@ void add_laser_path(position_t* p, color_t c, uint8_t* laser_map) {
   }
 }
 
+// (0,0 is 2 instead 1 because of special case)
+// note, this is symmetric
+// maybe reorganize to not include duplicates? might reduce cache misses
+float mult_dists[] = {
+  2.0, 0.5, 0.333333, 0.25, 0.2, 0.166667, 0.142857, 0.125, 
+  0.5, 0.25, 0.166667, 0.125, 0.1, 0.083333, 0.071429, 0.0625, 
+  0.333333, 0.166667, 0.111111, 0.083333, 0.066667, 0.055556, 0.047619, 0.041667, 
+  0.25, 0.125, 0.083333, 0.0625, 0.05, 0.041667, 0.035714, 0.03125, 
+  0.2, 0.1, 0.066667, 0.05, 0.04, 0.033333, 0.028571, 0.025, 
+  0.166667, 0.083333, 0.055556, 0.041667, 0.033333, 0.027778, 0.02381, 0.020833, 
+  0.142857, 0.071429, 0.047619, 0.035714, 0.028571, 0.02381, 0.020408, 0.017857, 
+  0.125, 0.0625, 0.041667, 0.03125, 0.025, 0.020833, 0.017857, 0.015625, 
+};
+
 float mult_dist(square_t a, square_t b) {
-  float delta_fil = abs(fil_of(a) - fil_of(b));
-  float delta_rnk = abs(rnk_of(a) - rnk_of(b));
-  if (delta_fil == 0 && delta_rnk == 0) {
-    return 2;
-  }
-  float x = (1 / (delta_fil + 1)) * (1 / (delta_rnk + 1));
-  return x;
+  int delta_fil = abs(fil_of(a) - fil_of(b));
+  int delta_rnk = abs(rnk_of(a) - rnk_of(b));
+  return mult_dists[delta_rnk*BOARD_WIDTH+delta_fil];
 }
 
 // Manhattan distance
@@ -186,13 +196,27 @@ int manhattan_dist(square_t a, square_t b) {
   return delta_fil + delta_rnk;
 }
 
+// precomputed for off-board weights
+// 4-symmetric (corners)
+// maybe reorganize to not include duplicates? might reduce cache misses
+float edge_mult_dists[] = {
+  3.695282, 3.415856, 3.31429, 3.278029, 3.278029, 3.31429, 3.415856, 3.695282, 
+  3.415856, 3.045188, 2.899972, 2.845159, 2.845159, 2.899972, 3.045188, 3.415856, 
+  3.31429, 2.899972, 2.734099, 2.670556, 2.670556, 2.734099, 2.899972, 3.31429, 
+  3.278029, 2.845159, 2.670556, 2.603333, 2.603333, 2.670556, 2.845159, 3.278029, 
+  3.278029, 2.845159, 2.670556, 2.603333, 2.603333, 2.670556, 2.845159, 3.278029, 
+  3.31429, 2.899972, 2.734099, 2.670556, 2.670556, 2.734099, 2.899972, 3.31429, 
+  3.415856, 3.045188, 2.899972, 2.845159, 2.845159, 2.899972, 3.045188, 3.415856, 
+  3.695282, 3.415856, 3.31429, 3.278029, 3.278029, 3.31429, 3.415856, 3.695282, 
+};
+
 float laser_coverage(position_t* p, color_t color) {
   position_t np;
   sortable_move_t moves[MAX_NUM_MOVES];
   int num_moves = generate_all_with_color(p, moves, color);
   int i;
 
-  // TODO: make this uint8 with max 255
+  // board is size 64, so these vals will never exceed 255
   uint8_t coverage_map[ARR_SIZE];
   uint8_t avoid_map[ARR_SIZE];
 
@@ -203,6 +227,7 @@ float laser_coverage(position_t* p, color_t color) {
   }
 
   add_laser_path(p, color, coverage_map);
+  //  TODO: copy coverage_map to avoid_map instead of recomputing the same path?
   add_laser_path(p, color, avoid_map);
 
   // increment laser path for each possible move
@@ -215,14 +240,11 @@ float laser_coverage(position_t* p, color_t color) {
 
     // pawn rotation, not in laser path
     int is_pawn = get_val_in_bitmap(p->board.black_pawns | p->board.white_pawns, mv.from_sq);
-    int is_pawn2 = mv.typ == PAWN;
-    if (is_pawn != is_pawn2)
-      printf("ERROR: ip1: %d ip2: %d \n", is_pawn, is_pawn2);
     if (is_pawn && mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) continue;
 
     // pawn move not to or from laser path (need to also check jumping over a pawn in the laser path)
     // NOTE: this doesnt cover jumping moves (tradeoff between speed and accuracy)
-    if (is_pawn && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX) continue;
+    // if (is_pawn && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX) continue;
     
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path
@@ -257,40 +279,36 @@ float laser_coverage(position_t* p, color_t color) {
 
   // add in off-board weights
   // add in top row
+  // PRECOMPUTED ABOVE
+  // when is this conditional not true?
   if (get_piece_at(&p->board, opp_monarch_sq).typ == MONARCH) {
-    coord_t rnk = -1;
-    coord_t fil;
-    for (fil = -1; fil < BOARD_WIDTH + 1; fil++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
-    // add in bottom row
-    rnk = BOARD_WIDTH;
-    for (fil = -1; fil < BOARD_WIDTH + 1; fil++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
-
-    // add in left col (minus top and bottom)
-    fil = -1;
-    for (rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
-
-    // add in right col (minus top and bottom)
-    fil = BOARD_WIDTH;
-    for (rnk = 0; rnk < BOARD_WIDTH; rnk++) {
-      result += mult_dist(square_of(fil, rnk), opp_monarch_sq);
-    }
+    int8_t file = fil_of(opp_monarch_sq);
+    int8_t rank = rnk_of(opp_monarch_sq);
+    // maybe take min to reduce cache misses? (only access top left corner)
+    result += edge_mult_dists[rank*BOARD_WIDTH+file];
   }
 
   return result;
 }
 
+// note, this is symmetric
+// maybe reorganize to not include duplicates? might reduce cache misses
+float h_dists[] = {
+  2.0, 1.5, 1.333333, 1.25, 1.2, 1.166667, 1.142857, 1.125, 
+  1.5, 1.0, 0.833333, 0.75, 0.7, 0.666667, 0.642857, 0.625, 
+  1.333333, 0.833333, 0.666667, 0.583333, 0.533333, 0.5, 0.47619, 0.458333, 
+  1.25, 0.75, 0.583333, 0.5, 0.45, 0.416667, 0.392857, 0.375, 
+  1.2, 0.7, 0.533333, 0.45, 0.4, 0.366667, 0.342857, 0.325, 
+  1.166667, 0.666667, 0.5, 0.416667, 0.366667, 0.333333, 0.309524, 0.291667, 
+  1.142857, 0.642857, 0.47619, 0.392857, 0.342857, 0.309524, 0.285714, 0.267857, 
+  1.125, 0.625, 0.458333, 0.375, 0.325, 0.291667, 0.267857, 0.25, 
+};
+
 // Harmonic-ish distance: 1/(|dx|+1) + 1/(|dy|+1)
 float h_dist(square_t a, square_t b) {
   int delta_fil = abs(fil_of(a) - fil_of(b));
   int delta_rnk = abs(rnk_of(a) - rnk_of(b));
-  float x = (1.0 / (delta_fil + 1)) + (1.0 / (delta_rnk + 1));
-  return x;
+  return h_dists[delta_rnk*BOARD_WIDTH+delta_fil];
 }
 
 int get_centrality(coord_t fil, coord_t rnk) {

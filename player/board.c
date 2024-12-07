@@ -328,6 +328,9 @@ void super_step_laser(const board_t* board, laser_t* laser) {
 
   square_t sq = square_of(fil, rnk);
   laser->sq = sq;
+
+  // TODO: possibly eliminate this get_piece_at call? (we did something similar 
+  // in laser_coverage for is_pawn)
   piece_t piece = get_piece_at(board, sq);
 
   // laser hits monarch
