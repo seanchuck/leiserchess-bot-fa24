@@ -126,6 +126,7 @@ int revert_card_dir_deltas[4][2] = {{0, -2}, {-2, 0}, {0, 2}, {2, 0}};
 // https://www.chessprogramming.org/Move_Generation
 int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
   color_t color_to_move = color_to_move_of(p);
+  move_t move_list[MAX_NUM_MOVES];
 
   int move_count = 0;
 
@@ -165,7 +166,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
       // mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
-      sortable_move_list[move_count++] = make_sortable(mv);
+      move_list[move_count++] = mv;
     }
   }
 
@@ -186,7 +187,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
       // mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
-      sortable_move_list[move_count++] = make_sortable(mv);
+      move_list[move_count++] = mv;
     }
   }
 
@@ -217,7 +218,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
       // mv.typ = PAWN;
-      sortable_move_list[move_count++] = make_sortable(mv);
+      move_list[move_count++] = mv;
     }
   }
 
@@ -246,7 +247,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
       // mv.typ = PAWN;
-      sortable_move_list[move_count++] = make_sortable(mv);
+      move_list[move_count++] = mv;
     }
   }
 
@@ -267,7 +268,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
       move_t mv = move_of((rot_t)rot, sq, sq);
       // mv.typ = typ;
-      sortable_move_list[move_count++] = make_sortable(mv);
+      move_list[move_count++] = mv;
     }
   }
 
@@ -278,7 +279,11 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
              "Detected successful laser fire without monarch");
     move_t mv = move_of(NO_ROT, monarch, monarch);
     // mv.typ = EMPTY; // SHOULD ONLY EVER BE EMPTY ON A NULL MOVE
-    sortable_move_list[move_count++] = make_sortable(mv);
+    move_list[move_count++] = mv;
+  }
+
+  for (int i = 0; i < move_count; i++) {
+    sortable_move_list[i] = make_sortable(move_list[i]);
   }
 
   VERBOSE_LOG_MOVE_ARR(1, "\nGenerated moves: ", sortable_move_list,
