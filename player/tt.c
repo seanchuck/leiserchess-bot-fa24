@@ -28,7 +28,7 @@ struct ttRec {
   unsigned int age; // we replace outdated / old entries
 };
 
-// each set is a RECORDE_PER_SET-way set-associative cache of records
+// each set is a RECORD_PER_SET-way set-associative cache of records
 #define RECORDS_PER_SET 16
 typedef struct {
   ttRec_t records[RECORDS_PER_SET];
