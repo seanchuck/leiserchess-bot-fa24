@@ -117,10 +117,9 @@ int revert_ord_dir_deltas[4][2] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
 
 // IDX: N, E, S, W
 uint64_t cardinal_oob_masks[] = {0x3F3F3F3F3F3F3F3F, 0x0000FFFFFFFFFFFF, 0xFCFCFCFCFCFCFCFC, 0xFFFFFFFFFFFF0000};
-uint64_t cardinal_oob_masks_short[] = {0x7F7F7F7F7F7F7F7F, 0x00FFFFFFFFFFFFFF, 0xFEFEFEFEFEFEFEFE, 0xFFFFFFFFFFFFFF00};
 int cardinal_shift[] = {1, 8, 1, 8};
 // file, rank
-int revert_card_dir_deltas[4][2] = {{0, -1}, {-1, 0}, {0, 1}, {1, 0}};
+int revert_card_dir_deltas[4][2] = {{0, -2}, {-2, 0}, {0, 2}, {2, 0}};
 
 // Generate all moves from position p.  Returns number of moves.
 //
@@ -144,18 +143,8 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
 
   uint64_t player_pawns = (color_to_move == BLACK) ? black_pawns : white_pawns;
   uint64_t other_pawns = (color_to_move == BLACK) ? white_pawns : black_pawns;
-  uint64_t player_pieces = (uint64_t)((color_to_move == BLACK) ? black_pieces : white_pieces); // pieces of the moving player
-  monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
-
-  // // directions -- > move diagonally
-  // ordinal_dir_t valid_moves[] = {
-  //     make_ordinal(NORTH, WEST), make_ordinal(NORTH, EAST),
-  //     make_ordinal(SOUTH, EAST), make_ordinal(SOUTH, WEST)};
-
-  // cardinal_dir_t cardinals[] = {
-  //           cardinal_of_file_dir(NORTH), cardinal_of_file_dir(SOUTH),
-  //           cardinal_of_rank_dir(EAST), cardinal_of_rank_dir(WEST)};
-
+  uint64_t player_pieces = (color_to_move == BLACK) ? black_pieces : white_pieces; // pieces of the moving player
+  // monarch_t player_monarch = (color_to_move == BLACK) ? board.black_monarch : board.white_monarch;
 
   // ORDINAL MOVES
 
@@ -175,7 +164,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       square_t source_sq = square_of(fil+revert_ord_dir_deltas[dir_idx][0], rnk+revert_ord_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
-      mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
+      // mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
@@ -196,7 +185,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       square_t source_sq = square_of(fil+revert_ord_dir_deltas[dir_idx][0], rnk+revert_ord_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
-      mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
+      // mv.typ = square_eq(player_monarch.sq, source_sq) ? MONARCH : PAWN;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
@@ -209,19 +198,10 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     uint64_t jumped_pieces = (can_move_pieces << cardinal_shift[dir_idx]) & other_pawns;
     
     // cannot end up next to opp pawn
-    uint64_t adj_to_other_pawns;
-    if (dir_idx == 0) {
-      adj_to_other_pawns = 
-        (other_pawns << cardinal_shift[1]) | 
-        (other_pawns >> cardinal_shift[2]) | 
-        (other_pawns >> cardinal_shift[3]);
-    } 
-    else {
-      adj_to_other_pawns = 
-      (other_pawns << cardinal_shift[0]) | 
+    uint64_t adj_to_other_pawns = 
+      (other_pawns << cardinal_shift[(dir_idx+1)%2]) |
       (other_pawns >> cardinal_shift[2]) | 
       (other_pawns >> cardinal_shift[3]);
-    }
 
     uint64_t moved_pieces = (jumped_pieces << cardinal_shift[dir_idx]) & valid_move_squares & ~adj_to_other_pawns;
 
@@ -233,33 +213,24 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int fil = file_from_board_index(dest_idx);
       int rnk = rank_from_board_index(dest_idx);
       square_t dest_sq = square_of(fil, rnk);
-      square_t source_sq = square_of(fil+2*revert_card_dir_deltas[dir_idx][0], rnk+2*revert_card_dir_deltas[dir_idx][1]);
+      square_t source_sq = square_of(fil+revert_card_dir_deltas[dir_idx][0], rnk+revert_card_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
-      mv.typ = PAWN;
+      // mv.typ = PAWN;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
 
-  // // S AND W (RIGHT SHIFT)
+  // S AND W (RIGHT SHIFT)
   for (int dir_idx = 2; dir_idx < 4; dir_idx++) {
     uint64_t can_move_pieces = player_pawns & cardinal_oob_masks[dir_idx];
     uint64_t jumped_pieces = (can_move_pieces >> cardinal_shift[dir_idx]) & other_pawns;
     
     // cannot end up next to opp pawn
-    uint64_t adj_to_other_pawns;
-    if (dir_idx == 2) {
-      adj_to_other_pawns = 
-        (other_pawns << cardinal_shift[0]) | 
-        (other_pawns << cardinal_shift[1]) | 
-        (other_pawns >> cardinal_shift[3]);
-    } 
-    else {
-      adj_to_other_pawns = 
+    uint64_t adj_to_other_pawns = 
       (other_pawns << cardinal_shift[0]) | 
-      (other_pawns << cardinal_shift[1]) | 
-      (other_pawns >> cardinal_shift[2]);
-    }
+      (other_pawns << cardinal_shift[1]) |
+      (other_pawns >> cardinal_shift[(dir_idx+1)%2]);
 
     uint64_t moved_pieces = (jumped_pieces >> cardinal_shift[dir_idx]) & valid_move_squares & ~adj_to_other_pawns;
 
@@ -271,10 +242,10 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
       int fil = file_from_board_index(dest_idx);
       int rnk = rank_from_board_index(dest_idx);
       square_t dest_sq = square_of(fil, rnk);
-      square_t source_sq = square_of(fil+2*revert_card_dir_deltas[dir_idx][0], rnk+2*revert_card_dir_deltas[dir_idx][1]);
+      square_t source_sq = square_of(fil+revert_card_dir_deltas[dir_idx][0], rnk+revert_card_dir_deltas[dir_idx][1]);
 
       move_t mv = move_of(NO_ROT, source_sq, dest_sq);
-      mv.typ = PAWN;
+      // mv.typ = PAWN;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
@@ -290,108 +261,15 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     int fil = file_from_board_index(index);
     int rnk = rank_from_board_index(index);
     square_t sq = square_of(fil, rnk);
-
-    ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
+    // ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
 
     for (int rot = 1; rot < NUM_ROT; ++rot) {
       tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
       move_t mv = move_of((rot_t)rot, sq, sq);
-      mv.typ = typ;
+      // mv.typ = typ;
       sortable_move_list[move_count++] = make_sortable(mv);
     }
   }
-  
-  // while (player_pieces) {
-  //   uint64_t lsb = (player_pieces & -player_pieces); // index of first 1
-  //   int index = __builtin_ctzl(lsb);
-  //   player_pieces &= ~((uint64_t)1 << index); // clear the bit so it is not searched again
-
-  //   // column-major order; this fil and rnk based on the 8x8 board
-  //   int fil = file_from_board_index(index);
-  //   int rnk = rank_from_board_index(index);
-  //   square_t sq = square_of(fil, rnk);
-
-    // ptype_t typ = (square_eq(player_monarch.sq, sq)) ? MONARCH : PAWN;
-    
-    // // iterate over ordinal moves
-    // for (int d = 0; d < 4; d++) {
-    //   ordinal_dir_t dir = valid_moves[d];
-    //   square_t dest = take_ordinal_step(sq, dir);
-
-    //   // check if destination square is in-bounds and open
-    //   // if ((!in_bounds(d_rnk, d_fil) || get_val_in_bitmap(black_pieces, dest) || 
-    //   //     get_val_in_bitmap(white_pieces, dest)) != (get_piece_at(&p->board, dest).typ != EMPTY)) printf("WARNING 1 \n");
-
-    //   if (!square_in_bounds(dest) || get_val_in_bitmap(black_pieces, dest) || 
-    //       get_val_in_bitmap(white_pieces, dest)) 
-    //       continue;
-
-    //   VERBOSE_LOG_MOVE(1, "Before: %s ", move_of(NO_ROT, sq, dest));
-    //   tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
-
-    //   move_t mv = move_of(NO_ROT, sq, dest);
-    //   mv.typ = typ;
-    //   sortable_move_list[move_count++] = make_sortable(mv);
-
-    //   VERBOSE_LOG_MOVE(1, "After: %s\n",
-    //                     get_move(sortable_move_list[move_count - 1]));
-    // }
-    
-
-    // iterate over cardinal moves (jumps)
-    // for (int d = 0; d < 4; d++) {
-    //   if (d == 0 || d == 2) continue;
-    //   cardinal_dir_t dir = cardinals[d];
-    //   square_t victim_sq = take_cardinal_step(sq, dir);  // square jumping over
-
-    //   if (typ != PAWN)
-    //     continue;  // only pawns can jump for these directions
-
-    //    // there must be an oppponent pawn to jump over
-    //   if (!in_bounds(victim_sq.rank, victim_sq.file) || !get_val_in_bitmap(other_pawns, victim_sq))
-    //     continue;
-
-    //   square_t dest =
-    //       take_cardinal_step(victim_sq, dir);  // jump over next square
-    //   bool blocked_jump = false;
-
-    //   for (int next_dir = 0; next_dir < 4; next_dir++) {
-    //     square_t adjacent = take_cardinal_step(dest, cardinals[next_dir]);
-
-    //     // check if there are opponent pieces adjacent to landing square,
-    //     // meaning jump is not allowed
-    //     if (!square_eq(adjacent, victim_sq) &&
-    //         square_in_bounds(adjacent) &&
-    //         get_val_in_bitmap(other_pawns, adjacent)) {
-    //       blocked_jump = true;
-    //       break;
-    //     }
-    //   }
-    //   if (blocked_jump) {
-    //     continue;
-    //   }
-
-    //   // destination square must be open!
-    //   if (!in_bounds(dest.rank, dest.file) || 
-    //       get_val_in_bitmap(black_pieces, dest) || 
-    //       get_val_in_bitmap(white_pieces, dest)) continue;
-
-    //   // add move to possible move list
-    //   move_t mv = move_of(NO_ROT, sq, dest);
-    //   mv.typ = typ;
-    //   sortable_move_list[move_count++] = make_sortable(mv);
-    // }
-
-
-    // Rotations: For all non-360-degree rotations (i.e., not rot==0, which
-    // is NONE)
-    // for (int rot = 1; rot < NUM_ROT; ++rot) {
-    //   tbassert(move_count < MAX_NUM_MOVES, "move_count: %d\n", move_count);
-    //   move_t mv = move_of((rot_t)rot, sq, sq);
-    //   mv.typ = typ;
-    //   sortable_move_list[move_count++] = make_sortable(mv);
-    // }
-  // }
 
   // null move --> only valid if we kill someone
   if (!square_eq(fire_laser(p, color_to_move), INVALID_SQUARE)) {
@@ -399,11 +277,7 @@ int generate_all(const position_t* p, sortable_move_t* sortable_move_list) {
     tbassert(get_piece_at(&p->board, monarch).typ == MONARCH,
              "Detected successful laser fire without monarch");
     move_t mv = move_of(NO_ROT, monarch, monarch);
-    // TODO check in on this... something might be wrong. run go depth 1. says there is a valid null move on the opening 
-    mv.typ = EMPTY; // SHOULD ONLY EVER BE EMPTY ON A NULL MOVE
-    // square_t target = fire_laser(p, color_to_move);
-    // printf("NULL %d target: %d %d\n", color_to_move, target.file, target.rank);
-    // if (mv.typ == EMPTY) printf("NULL: rot %d | file %d rank %d -> file %d rank %d\n", mv.rot, mv.from_sq.file, mv.from_sq.rank, mv.to_sq.file, mv.to_sq.rank);
+    // mv.typ = EMPTY; // SHOULD ONLY EVER BE EMPTY ON A NULL MOVE
     sortable_move_list[move_count++] = make_sortable(mv);
   }
 
