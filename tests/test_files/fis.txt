@@ -11,4 +11,3 @@ fis = 10 1
 player = now
 invoke = ../player/leiserchess
 fis = 10 1
-

@@ -1,6 +1,11 @@
 #!/bin/bash
 
+#-------------------------------------
+# DEFAULTS: 50 GAME ROUNDS ON FIS 5 1
+#-------------------------------------
+
 # Usage: ./gentest.sh <path_to_binary_1> <path_to_binary_2> [game_rounds]
+
 
 # Example: ./gentest.sh ../bin/leiserchess_abcd ../bin/leiserchess_1234 50
 #
@@ -19,15 +24,15 @@ path1=$1
 path2=$2
 
 # overwrite default_game_rounds if 3rd argument is passed
-default_game_rounds=10
+default_game_rounds=50
 game_rounds=${3:-$default_game_rounds}
 
 hash1=$(basename "$path1")
 hash2=$(basename "$path2")
 
 # abbreviates the hash names to just be four chars after leiserchess
-short_hash1=$(echo "$hash1" | sed -E 's/leiserchess_([a-zA-Z0-9]{4}).*/\1/')
-short_hash2=$(echo "$hash2" | sed -E 's/leiserchess_([a-zA-Z0-9]{4}).*/\1/')
+short_hash1=$(echo "$hash1" | sed -E 's/leiserchess_([a-zA-Z0-9]{12}).*/\1/')
+short_hash2=$(echo "$hash2" | sed -E 's/leiserchess_([a-zA-Z0-9]{12}).*/\1/')
 
 # recommend making a directory in tests just for your generated tests
 output_dir="../tests/gentests"
@@ -38,7 +43,7 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 
 # Default test file configurations
 cat << EOF > "$output_file"
-cpus = 1
+cpus = 2
 game_rounds = $game_rounds
 adjudicate = 200
 verbose = true

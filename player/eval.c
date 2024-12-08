@@ -241,7 +241,7 @@ float laser_coverage(position_t* p, color_t color) {
 
     // pawn move not to or from laser path (need to also check jumping over a pawn in the laser path)
     // NOTE: this doesnt cover jumping moves (tradeoff between speed and accuracy)
-    if (is_pawn && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX) continue;
+    // if (is_pawn && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX && avoid_map[square_to_index(mv.to_sq)] == UINT8_MAX) continue;
     
     move_piece(p, &np, mv);                    // make the move
     add_laser_path(&np, color, coverage_map);  // increment laser path
