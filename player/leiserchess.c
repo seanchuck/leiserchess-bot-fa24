@@ -925,6 +925,7 @@ int main(int argc, char* argv[]) {
           }
 
           fprintf(OUT, "Total moves at depth 3: %d\n", count);
+          continue;
       }
 
 

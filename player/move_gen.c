@@ -109,7 +109,7 @@ square_t fire_laser(const position_t* p, color_t c) {
   return laser.sq;
 }
 
-// IDX: NE, SE, SW, NE
+// IDX: NE, SE, SW, NW
 uint64_t ordinal_oob_masks[] = {0x007F7F7F7F7F7F7F, 0x00FEFEFEFEFEFEFE, 0xFEFEFEFEFEFEFE00, 0x7F7F7F7F7F7F7F00};
 int ordinal_shift[] = {9,7,9,7};
 // file, rank
