@@ -104,7 +104,6 @@ void set_piece_at(board_t* board, square_t sq, piece_t piece) {
 
   if (piece.typ == PAWN) {
     set_val_in_bitmap(board_to_move, sq, 1);
-
     set_val_in_bitmap(&board->north, sq, (piece.pawn_ori.file_component.is_north) ? 1 : 0);
     set_val_in_bitmap(&board->east, sq, (piece.pawn_ori.rank_component.is_east) ? 1 : 0);
   } else if (piece.typ == MONARCH) {
@@ -359,11 +358,7 @@ static const char* color_strs[3] = {"White", "Black"};
 const char* color_to_str(color_t c) { return color_strs[c]; }
 
 color_t opp_color(color_t c) {
-  if (c == WHITE) {
-    return BLACK;
-  } else {
-    return WHITE;
-  }
+  return !c;
 }
 
 void print_board(const board_t* board_ptr) {

@@ -235,9 +235,6 @@ float laser_coverage(position_t* p, color_t color) {
     // keep in mind: monarch moves, pawn jumps
     move_t mv = moves[i].mv; 
     
-    // this should only print on null moves
-    // if (mv.typ == EMPTY) printf("rot %d | file %d rank %d -> file %d rank %d\n", mv.rot, mv.from_sq.file, mv.from_sq.rank, mv.to_sq.file, mv.to_sq.rank);
-
     // pawn rotation, not in laser path
     int is_pawn = get_val_in_bitmap(p->board.black_pawns | p->board.white_pawns, mv.from_sq);
     if (is_pawn && mv.rot != NO_ROT && avoid_map[square_to_index(mv.from_sq)] == UINT8_MAX) continue;

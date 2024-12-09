@@ -45,16 +45,16 @@ output_file="$output_dir/gentest_${short_hash1}_${short_hash2}.txt"
 cat << EOF > "$output_file"
 cpus = 2
 game_rounds = $game_rounds
-adjudicate = 200
-verbose = true
+adjudicate = 400
+verbose = false
 
 player = bot_$short_hash1
 invoke = $path1
-fis = 10 1
+fis = 30 1
 
 player = bot_$short_hash2
 invoke = $path2
-fis = 10 1
+fis = 30 1
 EOF
 
 echo "Test file generated: $output_file"

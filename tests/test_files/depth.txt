@@ -1,12 +1,12 @@
-cpus = 2
+cpus = 1
 game_rounds = 10 
 title = basic
-adjudicate = 400
+adjudicate = 200
 
-player = before_precomp_dist
-invoke = ../player/leiserchess_before_precomp_dist
-depth = 5
+player = before
+invoke = ../bins/leiserchess_jimmy_beta
+depth = 6
 
 player = now
 invoke = ../player/leiserchess
-depth = 5
+depth = 6
