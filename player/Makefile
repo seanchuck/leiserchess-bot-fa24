@@ -18,6 +18,7 @@ HASH ?=
 
 UNAME := $(shell uname)
 LOCAL := 0
+ENGAGING := 0
 DEBUG := 0
 FLTO := 1
 VERBOSE := 0
@@ -64,7 +65,9 @@ ifeq ($(VERBOSE),1)
 endif
 
 # DO NOT MODIFY THE ARCHITECTURES
-ifeq ($(LOCAL),0)
+ifeq ($(ENGAGING),1)
+	CFLAGS += -march=sandybridge
+else ifeq ($(LOCAL),0)
 	# You will be graded on x86-64-v4 (NOT HASWELL!)
 	CFLAGS += -march=x86-64-v4
 else ifeq ($(UNAME),Darwin)
