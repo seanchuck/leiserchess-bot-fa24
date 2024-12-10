@@ -2,11 +2,12 @@ cpus = 1
 game_rounds = 10 
 title = basic
 adjudicate = 200
+verbose=true
 
 player = before
-invoke = ../bins/leiserchess_jimmy_beta
-depth = 6
+invoke = ../bins/leiserchess_sean_beta
+fis = 10 1
 
 player = now
 invoke = ../player/leiserchess
-depth = 6
+fis = 10 1
