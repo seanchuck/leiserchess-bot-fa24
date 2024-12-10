@@ -1,0 +1,12 @@
+cpus = 2
+game_rounds = 50
+adjudicate = 400
+verbose = false
+
+player = bot_leiserchess_master
+invoke = ../player/leiserchess_master
+fis = 30 1
+
+player = bot_leiserchess_sean_beta
+invoke = ../bins/leiserchess_sean_beta
+fis = 30 1

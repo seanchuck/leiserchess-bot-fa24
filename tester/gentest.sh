@@ -46,15 +46,15 @@ cat << EOF > "$output_file"
 cpus = 2
 game_rounds = $game_rounds
 adjudicate = 400
-verbose = false
+verbose = true
 
 player = bot_$short_hash1
 invoke = $path1
-fis = 30 1
+fis = 10 1
 
 player = bot_$short_hash2
 invoke = $path2
-fis = 30 1
+fis = 10 1
 EOF
 
 echo "Test file generated: $output_file"
