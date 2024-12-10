@@ -8,7 +8,10 @@
 // NOTE: THESE WERE CALCULATED WITH GO DEPTH 8 and 9, TRYING EMPIRICALLY FOUND POSIITONS
 
 // each 2 is a (move_history, best_move)
-int lookup_sizes[OPEN_BOOK_DEPTH] = {2, 20, 8, 112, 54, 274, 220, 602, 536, 1152, 964, 1000};
+
+// TODO: UPDATE 0 for 
+int lookup_sizes[OPEN_BOOK_DEPTH] = {2, 20, 8, 112, 54, 0, 220, 602, 536, 1152, 0, 1000};
+
 
 // Move histories are paired with their best moves in the lookup tables
 // IE: lookup_table_depth_n[] = {move_history1, best_move1, move_history2,
