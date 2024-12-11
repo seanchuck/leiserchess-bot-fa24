@@ -143,11 +143,16 @@ typedef struct {
   // uint64_t pad[12];
 } worker_info_t;
 
-// - -- - -- -- - -- --
+// ----------------------------------------------------------
+#ifdef PARALLEL
 #define NUM_THREADS 8
+#else
+#define NUM_THREADS 1
+#endif
+
 static worker_info_t worker_infos[NUM_THREADS];
 pthread_t threads[NUM_THREADS];
-// - -- -- - -- -- -
+// ----------------------------------------------------------
 
 // Returns the `best_move` if found starting from a
 // given position `p`. Otherwise returns NULL
@@ -261,72 +266,6 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
   return;
 }
 
-// void entry_point(entry_point_args* args, entry_point_ret* ret) {
-//   move_t subpv[MAX_PLY_IN_SEARCH];
-//   args->subpv = subpv;
-
-//   int depth = args->depth;
-//   position_t* p = args->p;
-//   double tme = args->tme;
-//   // -- --- --
-//   score_t *top_score = &(args->top_score);
-//   // int thread_num = args->thread_num;
-//   // - -- - -- -- -- -
-
-//   double et = 0.0;
-
-//   // start time of search
-//   init_abort_timer(tme);
-
-//   init_best_move_history();
-//   tt_age_hashtable();
-
-//   init_tics();
-
-//   // Try using the move lookup table if our ply is less than the depth of the
-//   // table
-//   if (p->ply < OPEN_BOOK_DEPTH && USE_OB) {
-//     const char* lookup_best_move = try_lookup_table(p);
-
-//     // A best move from the lookup table was found. Return immediately!
-//     #if !NOTABLE
-//       if (lookup_best_move) {
-//         ret->lookup_best_move = lookup_best_move;
-//         return;
-//       }
-//     #endif
-//   }
-
-//   // Iterative deepening
-//   for (int d = 1; d <= depth; d++) {
-//     reset_abort();
-
-//     // Unleash wrath!
-//     searchRoot(p, -INF, INF, d, 0, subpv, &node_count_serial, top_score, 0,
-//     OUT);
-
-//     et = elapsed_time();
-//     bestMoveSoFar = subpv[0];
-
-//     if (!should_abort()) {
-//       // print something?
-//     } else {
-//       break;
-//     }
-
-//     // don't start iteration that you cannot complete
-//     if (et > tme * RATIO_FOR_TIMEOUT) {
-//       break;
-//     }
-//   }
-
-//   // This unlock will allow the main thread lock/unlock in UCIBeginSearch to
-//   // proceed
-//   pthread_mutex_unlock(&entry_mutex);
-
-//   return;
-// }
-
 // Thread wrapper function
 // Stores values into the worker itself
 void* lazySMP(void* arg) {
@@ -338,7 +277,6 @@ void* lazySMP(void* arg) {
 // Makes call to entry_point -> make call to searchRoot -> searchRoot in
 // search.c
 void UciBeginSearch(position_t* p, int depth, double tme) {
-
   // Setup for the barrier
   pthread_mutex_lock(&entry_mutex);
 
@@ -376,25 +314,24 @@ void UciBeginSearch(position_t* p, int depth, double tme) {
     cur_worker->ret = &((entry_point_ret){.lookup_best_move = NULL});
   }
 
-  // printf("collecting\n");
-
-  // spawn the threads
+// spawn the threads
+#if PARALLEL
   for (int i = 0; i < NUM_THREADS; i++) {
     if (pthread_create(&threads[i], NULL, lazySMP, &(worker_infos[i])) != 0) {
       perror("Failed to create thread");
       exit(1);
     }
   }
-  // printf("got THREADS\n");
+#else
+  entry_point(&eargs[0], worker_infos[0].ret);
+#endif
 
-  // entry_point(&args, &ret);
-
-  // wait for other threads to finish
+// wait for other threads to finish
+#if PARALLEL
   for (int i = 0; i < NUM_THREADS; i++) {
     pthread_join(threads[i], NULL);
   }
-
-  // printf("joined threads\n");
+#endif
 
   // Merge step:  TODO: UPDATE
   score_t global_best_score = INT16_MIN;
