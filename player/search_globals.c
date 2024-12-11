@@ -10,7 +10,7 @@
 // https://www.chessprogramming.org/Killer_Heuristic
 //
 // FORMAT: killer[ply][id]
-static killer_info_t killer[KMT_dim];  // up to 4 killers
+static __thread killer_info_t killer[KMT_dim];  // up to 4 killers
 
 killer_info_t killer_info_of(move_t move, ptype_t typ) {
   return (killer_info_t){.move = move, .typ = typ};
@@ -26,7 +26,7 @@ bool killer_info_eq(killer_info_t a, killer_info_t b) {
 //
 // FORMAT: best_move_history[color_t][piece_t][square_t][orientation]
 
-static int best_move_history[BMH_dim];
+static __thread int best_move_history[BMH_dim];
 
 void init_best_move_history() {
   memset(best_move_history, 0, sizeof(best_move_history));

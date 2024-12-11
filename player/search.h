@@ -84,7 +84,7 @@ void init_best_move_history();
 bool is_draw(position_t* p);
 move_t get_move(sortable_move_t sortable_mv);
 score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
-                   int ply, move_t* pv, uint64_t* node_count_serial, FILE* OUT);
+                   int ply, move_t* pv, uint64_t* node_count_serial, score_t *top_score, int process, FILE* OUT);
 
 typedef enum {
   MOVE_EVALUATED,
@@ -105,5 +105,21 @@ typedef struct leafEvalResult {
   bool should_enter_quiescence;
   move_t hash_table_move;
 } leafEvalResult;
+
+
+// typedef struct {
+//   // useful stuff is 32 bytes
+//   position_t *p;
+//   move_t *subpv;
+//   uint64_t node_count;
+//   score_t top_score;
+//   int thread_id;
+
+//   // 128 byte padding to avoid false sharing
+//   uint64_t pad[12];
+  
+// } worker_info_t;
+
+
 
 #endif  // SEARCH_H

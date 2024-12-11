@@ -5,8 +5,9 @@ The search module contains the alpha-beta search utilities for Leiserchess,
 consisting of three main functions:
 
   1. searchRoot() is called from outside the module.
-  2. scout_search() performs a null-window search 
-    (determine if move better than some threshold without explicitly determining its value).
+  2. scout_search() performs a null-window search
+    (determine if move better than some threshold without explicitly determining
+its value).
   3. searchPV() performs the normal alpha-beta search.
 
 searchRoot() calls scout_search() to order the moves.  searchRoot() then
@@ -68,8 +69,8 @@ static score_t scout_search(searchNode* node, int depth,
                             uint64_t* node_count_serial);
 
 // From search_globals.c
-static killer_info_t killer[];
-static int best_move_history[];
+static __thread killer_info_t killer[];
+static __thread int best_move_history[];
 static void update_transposition_table(searchNode* node);
 
 static void update_best_move_history(position_t* p, int index_of_best,
@@ -244,25 +245,26 @@ static void initialize_root_node(searchNode* node, score_t alpha, score_t beta,
 
 score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
                    int ply, move_t* pv, uint64_t* node_count_serial,
-                   FILE* OUT) {
-  static int num_of_moves = 0;  // number of moves in list
+                   score_t* top_score, int process, FILE* OUT) {
+  static __thread int num_of_moves = 0;  // number of moves in list
   // hopefully, more than we will need
-  static sortable_move_t move_list[MAX_NUM_MOVES];
+  static __thread sortable_move_t move_list[MAX_NUM_MOVES];
 
-  // we are at depth 1; generate all possible moves
   if (depth == 1) {
+    // we are at depth 1; generate all possible moves
     num_of_moves = generate_all(p, move_list);
     // shuffle the list of moves
 
     // TODO: probably restore this
-    #if !DET
-      for (int i = 0; i < num_of_moves; i++) {
-        int r = myrand() % num_of_moves;
-        sortable_move_t tmp = move_list[i];
-        move_list[i] = move_list[r];
-        move_list[r] = tmp;
-      }
-    #endif
+
+#if !DET
+    for (int i = 0; i < num_of_moves; i++) {
+      int r = myrand() % num_of_moves;
+      sortable_move_t tmp = move_list[i];
+      move_list[i] = move_list[r];
+      move_list[r] = tmp;
+    }
+#endif
   }
 
   searchNode rootNode;
@@ -277,8 +279,6 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
 
   score_t score;
 
-  // iterate over all moves
-  // TODO: YOUNG SIBLINGS WAIT HERE
   for (int mv_index = 0; mv_index < num_of_moves; mv_index++) {
     move_t mv = get_move(move_list[mv_index]);
 
@@ -292,7 +292,6 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
     execute_turn(&(rootNode.position), &(next_node.position), mv, false);
     victims_t x = next_node.position.victims;
 
-    // perform intitial checks on the move: illegal, end_game, or draw
     if (is_ILLEGAL(x)) {
       continue;  // not a legal move
     }
@@ -310,7 +309,6 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
       goto scored;
     }
 
-    // Perform the actual search to get the score for this move
     if (mv_index == 0 || rootNode.depth == 1) {
       // We guess that the first move is the principal variation
       score = -searchPV(&next_node, rootNode.depth - 1, node_count_serial);
@@ -320,8 +318,6 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
         return 0;
       }
     } else {
-      // scout (zero-window) search the rest of the nodes, ensuring they 
-      // are worse than the current alpha from the first move
       score = -scout_search(&next_node, rootNode.depth - 1, node_count_serial);
 
       // Check if we should abort due to time control.
@@ -329,8 +325,7 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
         return 0;
       }
 
-      // If the scout is better than the current alpha, perform a full
-      // PV search to get the actual value
+      // If its score exceeds the current best score,
       if (score > rootNode.alpha) {
         score = -searchPV(&next_node, rootNode.depth - 1, node_count_serial);
         // Check if we should abort due to time control.
@@ -350,6 +345,7 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
                rootNode.alpha);
 
       rootNode.best_score = score;
+      *top_score = score;
       pv[0] = mv;
       memcpy(pv + 1, next_node.subpv, sizeof(move_t) * (MAX_PLY_IN_SEARCH - 1));
       pv[MAX_PLY_IN_SEARCH - 1] = NULL_MOVE;
@@ -364,9 +360,10 @@ score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
 
       uint64_t nps = 1000 * *node_count_serial / et;
       fprintf(OUT,
-              "info depth %d move_no %d time (microsec) %d nodes %" PRIu64
-              " nps %" PRIu64 "\n",
-              depth, mv_index + 1, (int)(et * 1000), *node_count_serial, nps);
+              "info process %d depth %d move_no %d time (microsec) %d nodes "
+              "%" PRIu64 " nps %" PRIu64 "\n",
+              process, depth, mv_index + 1, (int)(et * 1000),
+              *node_count_serial, nps);
       fprintf(OUT, "info score cp %d pv %s\n", score, pvbuf);
 
       // Slide this move to the front of the move list

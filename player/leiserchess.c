@@ -30,6 +30,13 @@
 
 char VERSION[] = "1060";
 
+#define max(a, b)           \
+  ({                        \
+    __typeof__(a) _a = (a); \
+    __typeof__(b) _b = (b); \
+    _a > _b ? _a : _b;      \
+  })
+
 #define INF_TIME 99999999999.0
 #define INF_DEPTH 999  // if user does not specify a depth, use 999
 
@@ -104,17 +111,43 @@ static move_t bestMoveSoFar;
 static char theMove[MAX_CHARS_IN_MOVE];
 
 static pthread_mutex_t entry_mutex;
-static uint64_t node_count_serial;
+static uint64_t node_count_serial;  // TODO: chagne to __thread?
 
 typedef struct {
   position_t* p;
   int depth;
   double tme;
+  score_t top_score;
+  move_t* subpv;
 } entry_point_args;
 
 typedef struct {
   const char* lookup_best_move;
+  move_t bestMoveSoFar;  // local ersion
 } entry_point_ret;
+
+typedef struct {
+  // useful stuff is 32 bytes
+  entry_point_args* args;
+  entry_point_ret* ret;
+  uint64_t pad0;
+  uint64_t pad1;
+  uint64_t pad2;
+  uint64_t pad3;
+  uint64_t pad4;
+  uint64_t pad5;
+  // position_t* p;
+  // score_t top_score;
+
+  // 64 byte padding to avoid false sharing
+  // uint64_t pad[12];
+} worker_info_t;
+
+// - -- - -- -- - -- --
+#define NUM_THREADS 8
+static worker_info_t worker_infos[NUM_THREADS];
+pthread_t threads[NUM_THREADS];
+// - -- -- - -- -- -
 
 // Returns the `best_move` if found starting from a
 // given position `p`. Otherwise returns NULL
@@ -183,21 +216,27 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
   if (p->ply < OPEN_BOOK_DEPTH && USE_OB) {
     const char* lookup_best_move = try_lookup_table(p);
 
-    // A best move from the lookup table was found. Return immediately!
-    #if !NOTABLE
-      if (lookup_best_move) {
-        ret->lookup_best_move = lookup_best_move;
-        return;
-      }
-    #endif
+// A best move from the lookup table was found. Return immediately!
+#if !NOTABLE
+    if (lookup_best_move) {
+      ret->lookup_best_move = lookup_best_move;
+      return;
+    }
+#endif
   }
+
+  // score_t searchRoot(position_t* p, score_t alpha, score_t beta, int depth,
+  //                  int ply, move_t* pv, uint64_t* node_count_serial, score_t
+  //                  *top_score, int process, FILE* OUT) {
 
   // Iterative deepening
   for (int d = 1; d <= depth; d++) {
     reset_abort();
 
     // Unleash wrath!
-    searchRoot(p, -INF, INF, d, 0, subpv, &node_count_serial, OUT);
+    uint64_t node_count = 0;
+    searchRoot(p, -INF, INF, d, 0, args->subpv, &node_count, &(args->top_score),
+               0, OUT);
 
     et = elapsed_time();
     bestMoveSoFar = subpv[0];
@@ -213,6 +252,7 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
       break;
     }
   }
+  // printf("depeened\n");
 
   // This unlock will allow the main thread lock/unlock in UCIBeginSearch to
   // proceed
@@ -221,34 +261,175 @@ void entry_point(entry_point_args* args, entry_point_ret* ret) {
   return;
 }
 
+// void entry_point(entry_point_args* args, entry_point_ret* ret) {
+//   move_t subpv[MAX_PLY_IN_SEARCH];
+//   args->subpv = subpv;
+
+//   int depth = args->depth;
+//   position_t* p = args->p;
+//   double tme = args->tme;
+//   // -- --- --
+//   score_t *top_score = &(args->top_score);
+//   // int thread_num = args->thread_num;
+//   // - -- - -- -- -- -
+
+//   double et = 0.0;
+
+//   // start time of search
+//   init_abort_timer(tme);
+
+//   init_best_move_history();
+//   tt_age_hashtable();
+
+//   init_tics();
+
+//   // Try using the move lookup table if our ply is less than the depth of the
+//   // table
+//   if (p->ply < OPEN_BOOK_DEPTH && USE_OB) {
+//     const char* lookup_best_move = try_lookup_table(p);
+
+//     // A best move from the lookup table was found. Return immediately!
+//     #if !NOTABLE
+//       if (lookup_best_move) {
+//         ret->lookup_best_move = lookup_best_move;
+//         return;
+//       }
+//     #endif
+//   }
+
+//   // Iterative deepening
+//   for (int d = 1; d <= depth; d++) {
+//     reset_abort();
+
+//     // Unleash wrath!
+//     searchRoot(p, -INF, INF, d, 0, subpv, &node_count_serial, top_score, 0,
+//     OUT);
+
+//     et = elapsed_time();
+//     bestMoveSoFar = subpv[0];
+
+//     if (!should_abort()) {
+//       // print something?
+//     } else {
+//       break;
+//     }
+
+//     // don't start iteration that you cannot complete
+//     if (et > tme * RATIO_FOR_TIMEOUT) {
+//       break;
+//     }
+//   }
+
+//   // This unlock will allow the main thread lock/unlock in UCIBeginSearch to
+//   // proceed
+//   pthread_mutex_unlock(&entry_mutex);
+
+//   return;
+// }
+
+// Thread wrapper function
+// Stores values into the worker itself
+void* lazySMP(void* arg) {
+  worker_info_t* worker = (worker_info_t*)arg;
+  entry_point(worker->args, worker->ret);
+  return NULL;
+}
+
 // Makes call to entry_point -> make call to searchRoot -> searchRoot in
 // search.c
 void UciBeginSearch(position_t* p, int depth, double tme) {
+
   // Setup for the barrier
   pthread_mutex_lock(&entry_mutex);
 
-  entry_point_args args;
-  args.depth = depth;
-  args.p = p;
-  args.tme = tme;
-  node_count_serial = 0;
+  // entry_point_args args;
+  // args.depth = depth;
+  // args.p = p;
+  // args.tme = tme;
+  // node_count_serial = 0;
 
-  entry_point_ret ret;
+  // entry_point_ret ret_lookup;
 
   // If non-NULL, means that lookup table was used to determine best move
-  ret.lookup_best_move = NULL;
+  // ret.lookup_best_move = NULL;
 
-  entry_point(&args, &ret);
+  //  - -- - - -- - - LAZY SMP- -- - - -- - - -- - - -- -
+
+  // Create worker_infos_t for each thread
+  move_t subpvs[NUM_THREADS][MAX_PLY_IN_SEARCH];
+  entry_point_args eargs[NUM_THREADS];
+  for (int i = 0; i < NUM_THREADS; i++) {
+    worker_info_t* cur_worker = &(worker_infos[i]);
+    // memcpy(cur_worker->p, p, sizeof(position_t));
+
+    entry_point_args* args = &eargs[i];
+    args->depth = depth;  // TODO: perturb
+    args->p = p;          // each need own?
+    args->tme = tme;
+    args->subpv = subpvs[i];
+    node_count_serial = 0;
+    cur_worker->args = args;
+    cur_worker->args->top_score = 0;
+
+    // entry_point_ret ret;
+    // ret.lookup_best_move = NULL;
+    cur_worker->ret = &((entry_point_ret){.lookup_best_move = NULL});
+  }
+
+  // printf("collecting\n");
+
+  // spawn the threads
+  for (int i = 0; i < NUM_THREADS; i++) {
+    if (pthread_create(&threads[i], NULL, lazySMP, &(worker_infos[i])) != 0) {
+      perror("Failed to create thread");
+      exit(1);
+    }
+  }
+  // printf("got THREADS\n");
+
+  // entry_point(&args, &ret);
+
+  // wait for other threads to finish
+  for (int i = 0; i < NUM_THREADS; i++) {
+    pthread_join(threads[i], NULL);
+  }
+
+  // printf("joined threads\n");
+
+  // Merge step:  TODO: UPDATE
+  score_t global_best_score = INT16_MIN;
+  for (int i = 0; i < NUM_THREADS; i++) {
+    // printf("good for thread %d\n", i);
+    worker_info_t* worker = &(worker_infos[i]);
+
+    // see if we found best move from lookup table
+    if (NULL != worker->ret->lookup_best_move) {
+      fprintf(OUT, "bestmove %s\n", worker->ret->lookup_best_move);
+      return;
+    }
+
+    // otherwise: update global best_score
+    if (worker_infos[i].args->top_score >= global_best_score) {
+      // printf("b\n");
+      bestMoveSoFar = worker_infos[i].args->subpv[0];
+      global_best_score = worker_infos[i].args->top_score;
+    }
+    // printf("c\n");
+  }
+
+  // printf("made it out\n");
+  //  - -- - - -- - - - -- - - -- - - -- - - -- -
 
   // Check if `entry_point` found a best move using the lookup table
-  if (ret.lookup_best_move) {
-    fprintf(OUT, "bestmove %s\n", ret.lookup_best_move);
-  } else {
-    char bms[MAX_CHARS_IN_MOVE];
-    move_to_str(bestMoveSoFar, bms, MAX_CHARS_IN_MOVE);
-    snprintf(theMove, MAX_CHARS_IN_MOVE, "%s", bms);
-    fprintf(OUT, "bestmove %s\n", bms);
-  }
+  // if (ret_lookup.lookup_best_move) {
+  //   fprintf(OUT, "bestmove %s\n", ret_lookup.lookup_best_move);
+  // } else {
+  // print bestMovesoFar
+  char bms[MAX_CHARS_IN_MOVE];
+  move_to_str(bestMoveSoFar, bms, MAX_CHARS_IN_MOVE);
+  snprintf(theMove, MAX_CHARS_IN_MOVE, "%s", bms);
+  fprintf(OUT, "bestmove %s\n", bms);
+  // }
 
   return;
 }
@@ -297,7 +478,8 @@ void help() {
           "            This is mainly used to synchronize the engine with the"
           " GUI.\n");
   fprintf(OUT, "info move      - Make a move for current player.\n");
-  fprintf(OUT, "info undomove  - undo a move previously done by 'move.'"
+  fprintf(OUT,
+          "info undomove  - undo a move previously done by 'move.'"
           "No effect if there are no moves to undo\n");
   fprintf(OUT, "info             Sample usage: \n");
   fprintf(OUT, "info                 move j0j1: move a piece from j0 to j1\n");
@@ -353,9 +535,11 @@ void help() {
           "                setoption name fut_depth value 4: set"
           " fut_depth to 4\n");
   fprintf(OUT, "info uci       - Display UCI version and options\n");
-  fprintf(OUT, "info validmoves - Display valid moves from a board position "
+  fprintf(OUT,
+          "info validmoves - Display valid moves from a board position "
           "given by input fen\n");
-  fprintf(OUT, "info vcmoves - Display valid moves from the current "
+  fprintf(OUT,
+          "info vcmoves - Display valid moves from the current "
           "gameplay board position\n");
   fprintf(OUT, "\n");
 }
@@ -489,6 +673,18 @@ void write_laser(position_t* np, char* laser_origin_str, char* laser_str) {
 
 int main(int argc, char* argv[]) {
   position_t* gme = (position_t*)malloc(sizeof(position_t) * MAX_PLY_IN_GAME);
+
+  // initialize workers array
+  // TODO --> update
+  for (int i = 0; i < NUM_THREADS; i++) {
+    // printf("trying\n");
+    // worker_infos[i] = (worker_info_t) malloc(sizeof(worker_info_t));
+    worker_infos[i].args = (entry_point_args*)malloc(sizeof(entry_point_args));
+    worker_infos[i].ret = (entry_point_ret*)malloc(sizeof(entry_point_ret));
+    worker_infos[i].ret->lookup_best_move = (char*)malloc(4 * sizeof(char));
+    // worker_infos[i].args->top_score = INT16_MIN;
+  }
+  // printf("done\n");
 
   setbuf(stdout, NULL);
   setbuf(stdin, NULL);
@@ -889,112 +1085,110 @@ int main(int argc, char* argv[]) {
         continue;
       }
       if (strcmp(tok[0], "depth3") == 0) {
-          int count = 0;
-          fprintf(OUT, "Depth 3 Moves:\n");
+        int count = 0;
+        fprintf(OUT, "Depth 3 Moves:\n");
 
-          sortable_move_t lst[MAX_NUM_MOVES];
-          int num_moves = generate_all(gme, lst);
-          position_t np1, np2;
+        sortable_move_t lst[MAX_NUM_MOVES];
+        int num_moves = generate_all(gme, lst);
+        position_t np1, np2;
 
-          for (int i = 0; i < num_moves; i++) {
-              move_t mv1 = get_move(lst[i]);
-              execute_turn(gme, &np1, mv1, false);
+        for (int i = 0; i < num_moves; i++) {
+          move_t mv1 = get_move(lst[i]);
+          execute_turn(gme, &np1, mv1, false);
 
-              sortable_move_t lst2[MAX_NUM_MOVES];
-              int num_moves2 = generate_all(&np1, lst2);
+          sortable_move_t lst2[MAX_NUM_MOVES];
+          int num_moves2 = generate_all(&np1, lst2);
 
-              for (int j = 0; j < num_moves2; j++) {
-                  move_t mv2 = get_move(lst2[j]);
-                  execute_turn(&np1, &np2, mv2, false);
+          for (int j = 0; j < num_moves2; j++) {
+            move_t mv2 = get_move(lst2[j]);
+            execute_turn(&np1, &np2, mv2, false);
 
-                  sortable_move_t lst3[MAX_NUM_MOVES];
-                  int num_moves3 = generate_all(&np2, lst3);
+            sortable_move_t lst3[MAX_NUM_MOVES];
+            int num_moves3 = generate_all(&np2, lst3);
 
-                  for (int k = 0; k < num_moves3; k++) {
-                      move_t mv3 = get_move(lst3[k]);
+            for (int k = 0; k < num_moves3; k++) {
+              move_t mv3 = get_move(lst3[k]);
 
-                      char move_str[MAX_CHARS_IN_MOVE];
-                      move_to_str(mv3, move_str, MAX_CHARS_IN_MOVE);
+              char move_str[MAX_CHARS_IN_MOVE];
+              move_to_str(mv3, move_str, MAX_CHARS_IN_MOVE);
 
-                      // Debug output to verify each move
-                      fprintf(OUT, "%s, ", move_str);
+              // Debug output to verify each move
+              fprintf(OUT, "%s, ", move_str);
 
-                      count++;
-                  }
-              }
+              count++;
+            }
           }
+        }
 
-          fprintf(OUT, "Total moves at depth 3: %d\n", count);
-          continue;
+        fprintf(OUT, "Total moves at depth 3: %d\n", count);
       }
 
+      //     // UCI ADDITIONS
+      //     if (strcmp(tok[0], "movehistory") == 0) {
+      //       move_t mv;
+      //       char buf[MAX_CHARS_IN_MOVE];
 
-  //     // UCI ADDITIONS
-  //     if (strcmp(tok[0], "movehistory") == 0) {
-  //       move_t mv;
-  //       char buf[MAX_CHARS_IN_MOVE];
+      //       fprintf(OUT, "[");
 
-  //       fprintf(OUT, "[");
+      //       // print move by move
+      //       for (int j = 1; j <= ix; j++) {
+      //         mv = gme[j].last_move;
+      //         move_to_str(mv, buf, sizeof(mv));
+      //         fprintf(OUT, "%s, ", buf);
+      //       }
+      //       fprintf(OUT, "]");
+      //       continue;
+      //     }
 
-  //       // print move by move
-  //       for (int j = 1; j <= ix; j++) {
-  //         mv = gme[j].last_move;
-  //         move_to_str(mv, buf, sizeof(mv));
-  //         fprintf(OUT, "%s, ", buf);
-  //       }
-  //       fprintf(OUT, "]");
-  //       continue;
-  //     }
+      //     // undo a move previously execute by "move"
+      //     if (strcmp(tok[0], "undomove") == 0) {
+      //       if (ix > 0) {
+      //         ix--; // this gme ix will just be written over with next move
+      //         fprintf(OUT, "**undomove succesful**\n");
+      //       } else {
+      //         fprintf(OUT, "**No moves to undo**\n");
+      //       }
+      //       display(&gme[ix]);
+      //       continue;
+      //     }
 
-  //     // undo a move previously execute by "move"
-  //     if (strcmp(tok[0], "undomove") == 0) {
-  //       if (ix > 0) {
-  //         ix--; // this gme ix will just be written over with next move
-  //         fprintf(OUT, "**undomove succesful**\n");
-  //       } else {
-  //         fprintf(OUT, "**No moves to undo**\n");
-  //       }
-  //       display(&gme[ix]);
-  //       continue;
-  //     }
+      //     // displays valid moves based on the current
+      //     // board position
+      //     if (strcmp(tok[0], "vcmoves") == 0) {
+      //       fprintf(OUT, "start\n");
+      //       position_t p = gme[ix];
+      //       position_t np;
+      //       sortable_move_t lst[MAX_NUM_MOVES];
+      //       int num_moves = generate_all(&p, lst);
 
-  //     // displays valid moves based on the current 
-  //     // board position 
-  //     if (strcmp(tok[0], "vcmoves") == 0) {
-  //       fprintf(OUT, "start\n");
-  //       position_t p = gme[ix];
-  //       position_t np;
-  //       sortable_move_t lst[MAX_NUM_MOVES];
-  //       int num_moves = generate_all(&p, lst);
-
-  //       // iterate over all possible moves
-  //       for (int i = 0; i < num_moves; ++i) {
-  //         char mv_str[MAX_CHARS_IN_MOVE];
-  //         move_t mv = get_move(lst[i]);
-  //         move_to_str(mv, mv_str, MAX_CHARS_IN_MOVE);
-  //         char laser_origin_str[5];
-  //         char laser_str[300];
-  //         move_piece(&p, &np, mv);
-  //         char keyframe_fen[200];
-  //         pos_to_fen(&np, keyframe_fen);
-  //         write_laser(&np, laser_origin_str, laser_str);
-  //         position_t next;
-  //         execute_turn(&p, &next, mv, false);
-  //         bool white_wins = player_wins(&next, WHITE);
-  //         bool black_wins = player_wins(&next, BLACK);
-  //         bool draws = is_draw(&next);
-  //         char fen[200];
-  //         pos_to_fen(&next, fen);
-  //         fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
-  //                 laser_str, keyframe_fen, fen,
-  //                 (white_wins ? "wwin"
-  //                             : (black_wins ? "bwin"
-  //                                           : (draws ? "draw" : "ongoing"))));
-  //         }
-  //         fprintf(OUT, "end\n");
-  //         continue;
-  //       }
-
+      //       // iterate over all possible moves
+      //       for (int i = 0; i < num_moves; ++i) {
+      //         char mv_str[MAX_CHARS_IN_MOVE];
+      //         move_t mv = get_move(lst[i]);
+      //         move_to_str(mv, mv_str, MAX_CHARS_IN_MOVE);
+      //         char laser_origin_str[5];
+      //         char laser_str[300];
+      //         move_piece(&p, &np, mv);
+      //         char keyframe_fen[200];
+      //         pos_to_fen(&np, keyframe_fen);
+      //         write_laser(&np, laser_origin_str, laser_str);
+      //         position_t next;
+      //         execute_turn(&p, &next, mv, false);
+      //         bool white_wins = player_wins(&next, WHITE);
+      //         bool black_wins = player_wins(&next, BLACK);
+      //         bool draws = is_draw(&next);
+      //         char fen[200];
+      //         pos_to_fen(&next, fen);
+      //         fprintf(OUT, "%s: %s,%s,%s,%s,%s\n", mv_str, laser_origin_str,
+      //                 laser_str, keyframe_fen, fen,
+      //                 (white_wins ? "wwin"
+      //                             : (black_wins ? "bwin"
+      //                                           : (draws ? "draw" :
+      //                                           "ongoing"))));
+      //         }
+      //         fprintf(OUT, "end\n");
+      //         continue;
+      //       }
 
       fprintf(OUT,
               "info Illegal command.  Use 'help' to see possible options.\n");
